@@ -68,7 +68,13 @@ final class BroadcastTests: XCTestCase {
             window.rootViewController = UIHostingController(rootView: view.environment(account).tint(.yellow).preferredColorScheme(.dark))
             window.isHidden = false
             try await Task.sleep(for: .seconds(1))
-            try save(UIGraphicsImageRenderer(size: size).image { _ in window.drawHierarchy(in: window.bounds, afterScreenUpdates: true) }, name)
+            if name == "camera" {
+                // La caméra tourne l'écran : la fenêtre d'essai doit suivre.
+                try await Task.sleep(for: .seconds(3))
+                window.frame = scene.coordinateSpace.bounds
+                try await Task.sleep(for: .seconds(1))
+            }
+            try save(UIGraphicsImageRenderer(size: window.bounds.size).image { _ in window.drawHierarchy(in: window.bounds, afterScreenUpdates: true) }, name)
             window.isHidden = true
         }
     }
