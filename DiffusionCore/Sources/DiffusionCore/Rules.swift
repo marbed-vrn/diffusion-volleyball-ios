@@ -22,7 +22,7 @@ public struct MatchFormat: Codable, Hashable, Sendable {
 
 public enum Action: Hashable, Sendable {
     case point(Team), minus(Team), serve(Team), timeout(Team)
-    case endSet, swap, undo, reset
+    case endSet, swap, undo, reset, clip
     case scene(Display)
 }
 
@@ -41,6 +41,7 @@ extension Action: Codable {
         case "swap": self = .swap
         case "undo": self = .undo
         case "reset": self = .reset
+        case "clip": self = .clip
         case "scene": self = .scene(try values.decode(Display.self, forKey: .scene))
         case let type:
             throw DecodingError.dataCorruptedError(forKey: .type, in: values, debugDescription: "Action inconnue : \(type)")
@@ -62,6 +63,7 @@ extension Action: Codable {
         case .swap: try write("swap")
         case .undo: try write("undo")
         case .reset: try write("reset")
+        case .clip: try write("clip")
         case .scene(let scene):
             try write("scene")
             try values.encode(scene, forKey: .scene)
@@ -115,6 +117,8 @@ extension Live {
             next.endSet(format, now: now)
         case .swap:
             next.play.swapped.toggle()
+        case .clip:
+            next.clip = now
         case .scene(let scene):
             next.scene = scene
         case .reset:

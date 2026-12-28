@@ -15,6 +15,8 @@ struct StudioView: View {
     @State private var settings: MatchSettings
     @State private var isChoosingLayout = false
     @State private var problem: String?
+    @State private var clipNotice: String?
+    @AppStorage(ClipLength.key) private var clipLength = ClipLength.standard
     @State private var isChoosingLive = false
     @State private var isLeaving = false
     @State private var pinchStart: CGFloat?
@@ -36,7 +38,7 @@ struct StudioView: View {
             TeamPad(team: teams[0], settings: match.settings, score: score)
             VStack(spacing: 6) {
                 preview
-                ControlBar(camera: camera, score: score, isLiveAvailable: client != nil, onLive: { isChoosingLive = true }, onRecord: toggleRecording, onLayout: { isChoosingLayout = true }, onClose: close)
+                ControlBar(camera: camera, score: score, isLiveAvailable: client != nil, onLive: { isChoosingLive = true }, onRecord: toggleRecording, onClip: { saveClip() }, onLayout: { isChoosingLayout = true }, onClose: close)
             }
             TeamPad(team: teams[1], settings: match.settings, score: score)
         }
@@ -48,6 +50,14 @@ struct StudioView: View {
         .task { await score.poll() }
         .task { await refreshOverlay() }
         .task { await loadLogosAndDestinations() }
+        .task(id: clipLength) { await camera.setClips(clipLength != .off) }
+        .task(id: clipNotice) {
+            try? await Task.sleep(for: .seconds(3))
+            if !Task.isCancelled { clipNotice = nil }
+        }
+        .onChange(of: score.live.clip) { _, asked in
+            if let asked { saveClip(askedAt: asked) }
+        }
         .onAppear {
             AppDelegate.lock(.landscape)
             UIApplication.shared.isIdleTimerDisabled = true
@@ -102,6 +112,7 @@ struct StudioView: View {
     }
 
     private var notice: String? {
+        if let clipNotice { return clipNotice }
         if let failure = score.failure { return failure }
         if score.isOffline { return "Hors ligne : les points seront envoyés au retour du réseau." }
         guard camera.isLive else { return nil }
@@ -158,6 +169,28 @@ struct StudioView: View {
             do {
                 if camera.isRecording { try await camera.stopRecording() } else { try await camera.startRecording() }
             } catch {
+                problem = error.localizedDescription
+            }
+        }
+    }
+
+    /// `askedAt` : heure d'une demande venue du pointage à distance, en millisecondes depuis 1970.
+    private func saveClip(askedAt: Double? = nil) {
+        guard clipLength != .off, camera.isReady else { return }
+        let delay = askedAt.map { max(0, Date().timeIntervalSince1970 - $0 / 1000) } ?? 0
+        // Une demande trop vieille porte sur des images qui ne sont plus en mémoire.
+        guard delay <= ClipBuffer.maxDelay else { return }
+        let clip = Clip(match: match.id, settings: settings, live: score.live)
+        let library = ClipLibrary.shared
+        clipNotice = "Temps fort en cours d'enregistrement"
+        Task {
+            do {
+                try library.prepare()
+                try await camera.clips.write(seconds: Double(clipLength.rawValue), delay: delay, to: library.video(clip))
+                try library.add(clip)
+                clipNotice = "Temps fort enregistré : \(clip.score)"
+            } catch {
+                clipNotice = nil
                 problem = error.localizedDescription
             }
         }

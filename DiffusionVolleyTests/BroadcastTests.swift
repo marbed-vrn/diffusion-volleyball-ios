@@ -124,6 +124,61 @@ final class BroadcastTests: XCTestCase {
         XCTAssertEqual(image.height, 1080)
     }
 
+    func testTempsFort() async throws {
+        let mixer = MediaMixer(captureSessionMode: .manual)
+        var video = await mixer.videoMixerSettings
+        video.mode = .offscreen
+        await mixer.setVideoMixerSettings(video)
+        try await mixer.setFrameRate(30)
+        let layer = OverlayLayer()
+        try await layer.attach(to: mixer)
+        await layer.show(try XCTUnwrap(Overlay(settings: settings, live: live, logos: LogoStore(), now: 0).image()))
+        let clips = ClipBuffer()
+        await mixer.addOutput(clips)
+        await mixer.startRunning()
+        let feed = Task.detached { try await Self.feed(mixer) }
+        try await Task.sleep(for: .seconds(12))
+
+        let library = ClipLibrary(folder: FileManager.default.temporaryDirectory.appending(path: UUID().uuidString))
+        try library.prepare()
+        for delay in [0.0, 3] {
+            let clip = Clip(match: "essai", settings: settings, live: live)
+            try await clips.write(seconds: 5, delay: delay, to: library.video(clip))
+            try library.add(clip)
+            let asset = AVURLAsset(url: library.video(clip))
+            let duration = try await asset.load(.duration).seconds
+            XCTAssertEqual(duration, 5.5, accuracy: 0.8)
+            let image = try await asset.loadTracks(withMediaType: .video)
+            let sound = try await asset.loadTracks(withMediaType: .audio)
+            let size = try await image.first?.load(.naturalSize)
+            XCTAssertEqual(size, Overlay.size)
+            let soundDuration = try await sound.first?.load(.timeRange).duration.seconds
+            XCTAssertEqual(try XCTUnwrap(soundDuration), duration, accuracy: 0.3)
+            if let folder = Self.environment["OUTPUT_DIR"] {
+                try FileManager.default.copyItem(at: library.video(clip), to: URL(filePath: folder).appending(path: "temps-fort-\(Int(delay)).mp4"))
+            }
+        }
+        feed.cancel()
+        await mixer.stopRunning()
+
+        let window = UIWindow(windowScene: try XCTUnwrap(AppDelegate.windowScene))
+        window.frame = CGRect(x: 0, y: 0, width: 393, height: 852)
+        window.rootViewController = UIHostingController(rootView: ClipsView(library: library).tint(.yellow).preferredColorScheme(.dark))
+        window.isHidden = false
+        try await Task.sleep(for: .seconds(2))
+        try save(UIGraphicsImageRenderer(size: window.bounds.size).image { _ in window.drawHierarchy(in: window.bounds, afterScreenUpdates: true) }, "temps-forts")
+        window.isHidden = true
+    }
+
+    func testAucuneImageEnMemoire() async throws {
+        let url = FileManager.default.temporaryDirectory.appending(path: "vide.mp4")
+        do {
+            try await ClipBuffer().write(seconds: 5, to: url)
+            XCTFail("Une erreur était attendue")
+        } catch ClipBuffer.Failure.empty {}
+        XCTAssertFalse(FileManager.default.fileExists(atPath: url.path))
+    }
+
     func testServeurAbsent() async throws {
         let mixer = MediaMixer(captureSessionMode: .manual)
         let output = LiveOutput(destination: Destination(id: "2", name: "Test", platform: .rtmp, url: "rtmp://127.0.0.1:9/live", streamKey: "x"), mixer: mixer)

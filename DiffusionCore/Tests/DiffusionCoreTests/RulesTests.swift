@@ -28,6 +28,7 @@ final class RulesTests: XCTestCase {
         let play: Play
         let timeout: Timeout?
         let moment: Moment?
+        let clip: Double?
         let stats: [Stat?]
         let summary: String
         let scene: Display
@@ -36,13 +37,14 @@ final class RulesTests: XCTestCase {
         let over: Bool
         let won: Tally
 
-        private enum CodingKeys: String, CodingKey { case timeout, moment, stats, summary, scene, h, s, over, won }
+        private enum CodingKeys: String, CodingKey { case timeout, moment, clip, stats, summary, scene, h, s, over, won }
 
         init(from decoder: Decoder) throws {
             play = try Play(from: decoder)
             let values = try decoder.container(keyedBy: CodingKeys.self)
             timeout = try values.decodeIfPresent(Timeout.self, forKey: .timeout)
             moment = try values.decodeIfPresent(Moment.self, forKey: .moment)
+            clip = try values.decodeIfPresent(Double.self, forKey: .clip)
             stats = try values.decode([Stat?].self, forKey: .stats)
             summary = try values.decode(String.self, forKey: .summary)
             scene = try values.decode(Display.self, forKey: .scene)
@@ -66,6 +68,7 @@ final class RulesTests: XCTestCase {
                 XCTAssertEqual(live.play, step.expected.play, place)
                 XCTAssertEqual(live.timeout, step.expected.timeout, place)
                 XCTAssertEqual(live.moment, step.expected.moment, place)
+                XCTAssertEqual(live.clip, step.expected.clip, place)
                 XCTAssertEqual([0, 2000, 5000, 9999, 12000].map { live.stat(game.match, now: step.now + $0) }, step.expected.stats, place)
                 XCTAssertEqual(live.breakSummary(game.match), step.expected.summary, place)
                 XCTAssertEqual(live.scene, step.expected.scene, place)
@@ -83,7 +86,7 @@ final class RulesTests: XCTestCase {
         let data = try JSONEncoder().encode(live)
         XCTAssertEqual(try JSONDecoder().decode(Live.self, from: data), live)
         let json = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
-        let expected: Set = ["set", "home", "away", "serving", "sets", "swapped", "finished", "timeouts", "timeout", "log", "started", "moment", "scene", "history", "seen"]
+        let expected: Set = ["set", "home", "away", "serving", "sets", "swapped", "finished", "timeouts", "timeout", "log", "started", "moment", "clip", "scene", "history", "seen"]
         XCTAssertEqual(Set(json.keys), expected)
     }
 

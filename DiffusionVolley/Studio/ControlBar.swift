@@ -7,8 +7,10 @@ struct ControlBar: View {
     let isLiveAvailable: Bool
     let onLive: () -> Void
     let onRecord: () -> Void
+    let onClip: () -> Void
     let onLayout: () -> Void
     let onClose: () -> Void
+    @AppStorage(ClipLength.key) private var clipLength = ClipLength.standard
     @State private var isResetting = false
 
     var body: some View {
@@ -28,12 +30,14 @@ struct ControlBar: View {
             }
             .disabled(!isLiveAvailable || !camera.isReady)
             .opacity(isLiveAvailable ? 1 : 0.4)
+            icon("Garder ce temps fort", "movieclapper", action: onClip)
+                .disabled(!camera.isReady || clipLength == .off)
+                .opacity(clipLength == .off ? 0.4 : 1)
             icon(camera.isRecording ? "Arrêter l'enregistrement" : "Enregistrer la vidéo", camera.isRecording ? "stop.fill" : "record.circle", isOn: camera.isRecording, action: onRecord)
                 .disabled(!camera.isReady)
             icon(camera.isMuted ? "Ouvrir le micro" : "Couper le micro", camera.isMuted ? "mic.slash.fill" : "mic.fill", isOn: camera.isMuted) {
                 Task { await camera.toggleMute() }
             }
-            zoomMenu
             moreMenu
         }
         .buttonStyle(.plain)
@@ -45,14 +49,11 @@ struct ControlBar: View {
     }
 
     private var zoomMenu: some View {
-        Menu {
+        Menu("Zoom : \(Self.zoomLabel(camera.zoom))", systemImage: "plus.magnifyingglass") {
             ForEach([camera.minZoom, 1, 2, 3].reduce(into: [CGFloat]()) { if !$0.contains($1) { $0.append($1) } }, id: \.self) { value in
                 Button(Self.zoomLabel(value)) { Task { await camera.setZoom(value) } }
             }
-        } label: {
-            Text(Self.zoomLabel(camera.zoom)).font(.subheadline.bold()).modifier(ControlShape())
         }
-        .accessibilityLabel("Zoom")
     }
 
     private static func zoomLabel(_ value: CGFloat) -> String {
@@ -66,6 +67,13 @@ struct ControlBar: View {
                 Text("Avant le match").tag(Display.start)
                 Text("Pause").tag(Display.pause)
             }
+            zoomMenu
+            Picker(selection: $clipLength) {
+                ForEach(ClipLength.allCases) { Text($0.label).tag($0) }
+            } label: {
+                Label("Temps forts : \(clipLength.label)", systemImage: "movieclapper")
+            }
+            .pickerStyle(.menu)
             Button("Affichage et statistiques", systemImage: "rectangle.inset.topleft.filled", action: onLayout)
             Button("Inverser les côtés", systemImage: "arrow.left.arrow.right") { score.dispatch(.swap) }
             Button("Terminer la manche", systemImage: "flag.checkered") { score.dispatch(.endSet) }

@@ -8,6 +8,8 @@ struct HomeView: View {
         TabView {
             MatchesView(client: client)
                 .tabItem { Label("Matchs", systemImage: "volleyball") }
+            ClipsView()
+                .tabItem { Label("Temps forts", systemImage: "movieclapper") }
             SponsorsView(client: client)
                 .tabItem { Label("Commanditaires", systemImage: "star") }
             DestinationsView(client: client)

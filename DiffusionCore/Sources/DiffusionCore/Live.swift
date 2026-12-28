@@ -101,6 +101,8 @@ public struct Live: Hashable, Sendable {
     public var play = Play()
     public var timeout: Timeout?
     public var moment: Moment?
+    /// Heure du dernier temps fort demandé, en millisecondes depuis 1970.
+    public var clip: Double?
     public var scene = Display.match
     public var history: [Play] = []
     /// Identifiants des dernières actions reçues : une action renvoyée ne compte qu'une fois.
@@ -116,13 +118,14 @@ public struct Live: Hashable, Sendable {
 }
 
 extension Live: Codable {
-    private enum CodingKeys: String, CodingKey { case timeout, moment, scene, history, seen }
+    private enum CodingKeys: String, CodingKey { case timeout, moment, clip, scene, history, seen }
 
     public init(from decoder: Decoder) throws {
         play = try Play(from: decoder)
         let values = try decoder.container(keyedBy: CodingKeys.self)
         timeout = try values.decodeIfPresent(Timeout.self, forKey: .timeout)
         moment = try values.decodeIfPresent(Moment.self, forKey: .moment)
+        clip = try values.decodeIfPresent(Double.self, forKey: .clip)
         scene = try values.decode(Display.self, forKey: .scene)
         history = try values.decode([Play].self, forKey: .history)
         seen = try values.decode([String].self, forKey: .seen)
@@ -133,6 +136,7 @@ extension Live: Codable {
         var values = encoder.container(keyedBy: CodingKeys.self)
         try values.encode(timeout, forKey: .timeout)
         try values.encode(moment, forKey: .moment)
+        try values.encode(clip, forKey: .clip)
         try values.encode(scene, forKey: .scene)
         try values.encode(history, forKey: .history)
         try values.encode(seen, forKey: .seen)

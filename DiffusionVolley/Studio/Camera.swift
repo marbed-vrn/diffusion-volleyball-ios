@@ -30,12 +30,14 @@ final class Camera {
     private(set) var outputs: [LiveOutput] = []
     private(set) var quality = VideoQuality.hd720
     let microphone = MicrophoneMeter()
+    let clips = ClipBuffer()
 
     static let maxZoom: CGFloat = 6
 
     let mixer = MediaMixer(captureSessionMode: .single)
     private let layer = OverlayLayer()
     private var shown: Overlay?
+    private var keepsClips = false
     private var recorder: StreamRecorder?
     /// Facteur de l'appareil qui correspond à « 1x » pour la personne.
     private var baseZoom: CGFloat = 1
@@ -73,6 +75,7 @@ final class Camera {
         try await mixer.attachAudio(AVCaptureDevice.default(for: .audio))
         try await layer.attach(to: mixer)
         await mixer.addOutput(microphone)
+        await setClips(keepsClips)
         await mixer.startRunning()
         await setZoom(1)
         isReady = true
@@ -82,6 +85,8 @@ final class Camera {
         for output in outputs { output.stop() }
         try? await stopRecording()
         await mixer.stopRunning()
+        await mixer.removeOutput(clips)
+        clips.reset()
         try? await mixer.attachVideo(nil, track: 0)
         try? await mixer.attachAudio(nil)
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
@@ -146,6 +151,17 @@ final class Camera {
         if let overlay = shown {
             shown = nil
             show(overlay)
+        }
+    }
+
+    /// Garde ou non les dernières secondes en mémoire pour les temps forts.
+    func setClips(_ isOn: Bool) async {
+        keepsClips = isOn
+        if isOn {
+            await mixer.addOutput(clips)
+        } else {
+            await mixer.removeOutput(clips)
+            clips.reset()
         }
     }
 
