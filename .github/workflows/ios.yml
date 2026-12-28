@@ -1,0 +1,22 @@
+name: iOS
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tests des règles et du pointage
+        run: swift test --package-path DiffusionCore
+      - name: Compilation
+        run: |
+          set -o pipefail
+          xcodebuild build -project DiffusionVolley.xcodeproj -scheme DiffusionVolley \
+            -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO | tee build.log | grep -E 'error:|warning: .*DiffusionVolley|BUILD' || { tail -60 build.log; exit 1; }
