@@ -28,6 +28,8 @@ final class Camera {
     /// Zoom minimal affiché : 0,5 avec un ultra grand-angle, sinon 1.
     private(set) var minZoom: CGFloat = 1
     private(set) var outputs: [LiveOutput] = []
+    private(set) var quality = VideoQuality.hd720
+    let microphone = MicrophoneMeter()
 
     static let maxZoom: CGFloat = 6
 
@@ -39,6 +41,12 @@ final class Camera {
     private var baseZoom: CGFloat = 1
 
     var isLive: Bool { outputs.contains { $0.isActive } }
+
+    /// La connexion la plus faible parmi les diffusions en cours.
+    var link: BitRateController.Link {
+        let links = outputs.filter(\.isActive).map { $0.state == .reconnecting ? .weak : $0.link }
+        return links.contains(.weak) ? .weak : links.contains(.reduced) ? .reduced : .good
+    }
 
     // MARK: Démarrage et arrêt
 
@@ -64,6 +72,7 @@ final class Camera {
         try await mixer.attachVideo(device, track: 0) { $0.preferredVideoStabilizationMode = .standard }
         try await mixer.attachAudio(AVCaptureDevice.default(for: .audio))
         try await layer.attach(to: mixer)
+        await mixer.addOutput(microphone)
         await mixer.startRunning()
         await setZoom(1)
         isReady = true
@@ -118,8 +127,26 @@ final class Camera {
     func show(_ overlay: Overlay) {
         guard overlay != shown else { return }
         shown = overlay
-        guard let image = overlay.image() else { return }
+        guard let image = overlay.image(scale: imageScale) else { return }
         Task { await layer.show(image) }
+    }
+
+    /// En 480p, l'image est composée en 720p puis réduite à l'envoi.
+    private var imageScale: CGFloat { quality == .hd1080 ? 1.5 : 1 }
+
+    /// Change la taille de l'image. Sans effet pendant un direct ou un enregistrement.
+    func setQuality(_ value: VideoQuality) async {
+        guard value != quality, !isLive, !isRecording else { return }
+        quality = value
+        await mixer.setSessionPreset(value == .hd1080 ? .hd1920x1080 : .hd1280x720)
+        let size = CGSize(width: Overlay.size.width * imageScale, height: Overlay.size.height * imageScale)
+        await layer.resize(size, in: mixer)
+        // Le zoom revient à sa valeur de départ avec le format de la caméra.
+        await setZoom(zoom)
+        if let overlay = shown {
+            shown = nil
+            show(overlay)
+        }
     }
 
     // MARK: Enregistrement
@@ -174,6 +201,11 @@ final class OverlayLayer {
 
     func attach(to mixer: MediaMixer) async throws {
         try await mixer.screen.addChild(object)
+    }
+
+    func resize(_ size: CGSize, in mixer: MediaMixer) {
+        mixer.screen.size = size
+        object.size = size
     }
 
     func show(_ image: CGImage) {

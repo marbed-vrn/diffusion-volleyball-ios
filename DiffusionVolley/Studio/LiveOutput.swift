@@ -16,6 +16,9 @@ final class LiveOutput: Identifiable {
 
     let destination: Destination
     private(set) var state = State.idle
+    /// Ce que le réseau accepte pendant le direct.
+    private(set) var link = BitRateController.Link.good
+    private var quality = VideoQuality.hd720
     private let mixer: MediaMixer
     private var task: Task<Void, Never>?
 
@@ -28,8 +31,10 @@ final class LiveOutput: Identifiable {
         self.mixer = mixer
     }
 
-    func start() {
+    func start(quality: VideoQuality = .hd720) {
         guard !isActive else { return }
+        self.quality = quality
+        link = .good
         state = .connecting
         let previous = task
         task = Task {
@@ -79,16 +84,16 @@ final class LiveOutput: Identifiable {
     private func broadcast(onLive: () -> Void) async throws {
         let connection = RTMPConnection()
         let stream = RTMPStream(connection: connection)
-        let monitor = LinkMonitor(maximum: Self.videoBitRate)
+        let monitor = LinkMonitor(maximum: quality.videoBitRate) { [weak self] in await self?.update($0) }
         do {
             try await stream.setVideoSettings(VideoCodecSettings(
-                videoSize: Overlay.size,
-                bitRate: Self.videoBitRate,
+                videoSize: CGSize(width: quality.width, height: quality.height),
+                bitRate: quality.videoBitRate,
                 profileLevel: kVTProfileLevel_H264_High_AutoLevel as String,
                 maxKeyFrameIntervalDuration: 2,
                 expectedFrameRate: 30
             ))
-            try await stream.setAudioSettings(AudioCodecSettings(bitRate: 128_000))
+            try await stream.setAudioSettings(AudioCodecSettings(bitRate: VideoQuality.audioBitRate))
             await stream.setBitRateStrategy(monitor)
             // RTMPStream s'inscrit à la connexion dans une tâche à part.
             try await Task.sleep(for: .milliseconds(200))
@@ -114,7 +119,9 @@ final class LiveOutput: Identifiable {
         try? await connection.close()
     }
 
-    private static let videoBitRate = 4_000_000
+    private func update(_ link: BitRateController.Link) {
+        if self.link != link { self.link = link }
+    }
 
     private static func explain(_ error: any Error, wasEstablished: Bool) -> String {
         if wasEstablished { return "La plateforme a coupé la diffusion. Vérifiez la clé et que le direct est prêt." }
@@ -127,28 +134,38 @@ final class LiveOutput: Identifiable {
     }
 }
 
-/// Adapte la qualité au réseau et repère une connexion qui n'envoie plus rien.
+/// Baisse le débit quand le réseau faiblit et repère une connexion qui n'envoie plus rien.
+/// La stratégie fournie par HaishinKit 2.3.2 calcule la baisse sans l'appliquer, d'où celle-ci.
 private actor LinkMonitor: StreamBitRateStrategy {
     let mamimumVideoBitRate: Int
     let mamimumAudioBitRate = 0
-    private let adaptive: StreamVideoAdaptiveBitRateStrategy
+    private let onChange: @Sendable (BitRateController.Link) async -> Void
+    private var controller: BitRateController
     private var silentSeconds = 0
 
     /// Aucune donnée partie depuis 10 secondes : mieux vaut se reconnecter.
     var isStalled: Bool { silentSeconds >= 10 }
 
-    init(maximum: Int) {
+    init(maximum: Int, onChange: @escaping @Sendable (BitRateController.Link) async -> Void) {
         mamimumVideoBitRate = maximum
-        adaptive = StreamVideoAdaptiveBitRateStrategy(mamimumVideoBitrate: maximum)
+        controller = BitRateController(maximum: maximum)
+        self.onChange = onChange
     }
 
     func adjustBitrate(_ event: NetworkMonitorEvent, stream: some StreamConvertible) async {
         switch event {
         case .status(let report), .publishInsufficientBWOccured(let report):
             silentSeconds = report.currentBytesOutPerSecond > 0 ? 0 : silentSeconds + 1
+            controller.update(queued: report.currentQueueBytesOut, sent: report.currentBytesOutPerSecond)
         case .reset:
             silentSeconds = 0
+            controller = BitRateController(maximum: mamimumVideoBitRate)
         }
-        await adaptive.adjustBitrate(event, stream: stream)
+        var settings = await stream.videoSettings
+        if settings.bitRate != controller.bitRate {
+            settings.bitRate = controller.bitRate
+            try? await stream.setVideoSettings(settings)
+        }
+        await onChange(controller.link)
     }
 }

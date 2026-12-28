@@ -102,6 +102,29 @@ final class BroadcastTests: XCTestCase {
         await mixer.stopRunning()
     }
 
+    func testApercuDuTestDeConnexion() async throws {
+        let test = ConnectionTest()
+        let camera = Camera()
+        // Un réseau d'environ 8 Mbit/s.
+        await test.run(microphone: camera.microphone, isMuted: false) { try await Task.sleep(for: .seconds(Double($0 * 8 * 3) / 8_000_000)) }
+        XCTAssertEqual(test.verdict?.recommended, .hd720)
+        XCTAssertEqual(test.checks.count, 3)
+        let scene = try XCTUnwrap(AppDelegate.windowScene)
+        let window = UIWindow(windowScene: scene)
+        window.frame = CGRect(x: 0, y: 0, width: 393, height: 852)
+        window.rootViewController = UIHostingController(rootView: List { ConnectionSection(test: test, camera: camera) {} }.tint(.yellow).preferredColorScheme(.dark))
+        window.isHidden = false
+        try await Task.sleep(for: .seconds(1))
+        try save(UIGraphicsImageRenderer(size: window.bounds.size).image { _ in window.drawHierarchy(in: window.bounds, afterScreenUpdates: true) }, "test-connexion")
+        window.isHidden = true
+    }
+
+    func testTableauEn1080p() throws {
+        let image = try XCTUnwrap(Overlay(settings: settings, live: live, logos: LogoStore(), now: 0).image(scale: 1.5))
+        XCTAssertEqual(image.width, 1920)
+        XCTAssertEqual(image.height, 1080)
+    }
+
     func testServeurAbsent() async throws {
         let mixer = MediaMixer(captureSessionMode: .manual)
         let output = LiveOutput(destination: Destination(id: "2", name: "Test", platform: .rtmp, url: "rtmp://127.0.0.1:9/live", streamKey: "x"), mixer: mixer)

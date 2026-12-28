@@ -64,7 +64,7 @@ struct StudioView: View {
                 await camera.updateOrientation()
             }
         }
-        .sheet(isPresented: $isChoosingLive) { LiveSheet(camera: camera) }
+        .sheet(isPresented: $isChoosingLive) { LiveSheet(camera: camera, client: client) }
         .sheet(isPresented: $isChoosingLayout, onDismiss: saveLayout) { LayoutSheet(settings: $settings) }
         .confirmationDialog("Arrêter la diffusion et fermer la caméra?", isPresented: $isLeaving, titleVisibility: .visible) {
             Button("Arrêter et fermer", role: .destructive) { dismiss() }
@@ -83,7 +83,7 @@ struct StudioView: View {
             .overlay { if !camera.isReady { ProgressView() } }
             .overlay(alignment: .bottom) {
                 VStack(spacing: 6) {
-                    if let message = score.failure ?? (score.isOffline ? "Hors ligne : les points seront envoyés au retour du réseau." : nil) {
+                    if let message = notice {
                         Text(message).font(.caption).padding(8).background(.black.opacity(0.75), in: .capsule)
                     }
                     if score.live.isSetOver(score.format) { SetPrompt(settings: match.settings, score: score) }
@@ -99,6 +99,17 @@ struct StudioView: View {
                     }
                     .onEnded { _ in pinchStart = nil }
             )
+    }
+
+    private var notice: String? {
+        if let failure = score.failure { return failure }
+        if score.isOffline { return "Hors ligne : les points seront envoyés au retour du réseau." }
+        guard camera.isLive else { return nil }
+        switch camera.link {
+        case .good: return nil
+        case .reduced: return "Réseau plus lent : la qualité est réduite pour éviter une coupure."
+        case .weak: return "Réseau faible : l'image peut couper."
+        }
     }
 
     private func run() async {

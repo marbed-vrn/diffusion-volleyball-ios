@@ -17,7 +17,7 @@ Avec un compte Apple gratuit, l'application cesse de s'ouvrir après 7 jours. Re
 ## Organisation du code
 
 - `DiffusionCore` : règles du pointage, modèles, accès à Base44 et file d'envoi des points. Se teste sans iPhone avec `swift test --package-path DiffusionCore`.
-- `DiffusionVolley/Studio` : caméra, tableau dessiné sur l'image et diffusion.
+- `DiffusionVolley/Studio` : caméra, tableau dessiné sur l'image, test de connexion et diffusion.
 - `outils/tester.sh` : lance les tests dans un simulateur et diffuse vers un serveur RTMP local. GitHub le fait à chaque envoi de code.
 - `DiffusionVolley/Compte` et `DiffusionVolley/Reglages` : connexion et formulaires.
 

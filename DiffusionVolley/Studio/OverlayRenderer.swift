@@ -53,9 +53,10 @@ struct Overlay: Equatable {
         sponsorIndex = sponsors.isEmpty ? 0 : Int(now / period) % sponsors.count
     }
 
-    func image() -> CGImage? {
+    /// `scale` : 1 en 720p, 1,5 en 1080p.
+    func image(scale: CGFloat = 1) -> CGImage? {
         let format = UIGraphicsImageRendererFormat()
-        format.scale = 1
+        format.scale = scale
         format.opaque = false
         format.preferredRange = .standard
         return UIGraphicsImageRenderer(size: Self.size, format: format).image { context in

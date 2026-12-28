@@ -142,6 +142,17 @@ public struct Base44Client: Sendable {
         return try JSONDecoder().decode(Upload.self, from: data).fileURL
     }
 
+    // MARK: Test de connexion
+
+    /// Envoie des octets que le serveur jette aussitôt.
+    public func sendTestData(_ count: Int) async throws {
+        // Au hasard : des zéros pourraient être comprimés en route.
+        var generator = SystemRandomNumberGenerator()
+        var data = Data(capacity: count)
+        while data.count < count { withUnsafeBytes(of: generator.next()) { data.append(contentsOf: $0) } }
+        _ = try await perform("POST", Self.site.appending(path: "api/debit"), data: data, contentType: "application/octet-stream")
+    }
+
     // MARK: Requêtes
 
     private func entity(_ name: String, _ id: String? = nil) -> URL {

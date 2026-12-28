@@ -17,8 +17,11 @@ struct ControlBar: View {
             icon("Annuler la dernière action", "arrow.uturn.backward") { score.dispatch(.undo) }
                 .disabled(score.live.history.isEmpty)
             Button(action: onLive) {
-                Text(camera.isLive ? "En direct" : "Diffuser")
-                    .font(.headline)
+                HStack(spacing: 6) {
+                    Text(camera.isLive ? "En direct" : "Diffuser")
+                    if camera.isLive { LinkIcon(link: camera.link) }
+                }
+                .font(.headline)
                     .frame(maxWidth: .infinity, minHeight: 44)
                     .foregroundStyle(camera.isLive ? .white : .black)
                     .background(camera.isLive ? Color.red : Color.yellow, in: .rect(cornerRadius: 8))
@@ -88,5 +91,18 @@ private struct ControlShape: ViewModifier {
             .frame(width: 44, height: 44)
             .foregroundStyle(.white)
             .background(isOn ? Color.red : Color(white: 0.2), in: .rect(cornerRadius: 8))
+    }
+}
+
+/// L'état du réseau pendant le direct.
+private struct LinkIcon: View {
+    let link: BitRateController.Link
+
+    var body: some View {
+        switch link {
+        case .good: Image(systemName: "wifi").accessibilityLabel("Bonne connexion")
+        case .reduced: Image(systemName: "wifi", variableValue: 0.5).accessibilityLabel("Qualité réduite")
+        case .weak: Image(systemName: "wifi.exclamationmark").accessibilityLabel("Réseau faible")
+        }
     }
 }
