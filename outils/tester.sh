@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.."
 out="$PWD/resultats"
 rm -rf "$out" && mkdir -p "$out"
 
-MTX_API=yes MTX_HLS=no MTX_WEBRTC=no MTX_SRT=no mediamtx > "$out/serveur.log" 2>&1 &
+mediamtx outils/mediamtx.yml > "$out/serveur.log" 2>&1 &
 server=$!
 trap 'kill $server $watch 2>/dev/null' EXIT
 

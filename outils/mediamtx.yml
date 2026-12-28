@@ -1,0 +1,7 @@
+# Serveur RTMP des tests : accepte n'importe quel nom de diffusion.
+api: yes
+hls: no
+webrtc: no
+srt: no
+paths:
+  all_others:
