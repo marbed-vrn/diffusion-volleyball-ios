@@ -7,18 +7,35 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		04FD842C8CF22E833E74FD50 /* RTMPHaishinKit in Frameworks */ = {isa = PBXBuildFile; productRef = 6FE91E1E7CF10566847EAE60 /* RTMPHaishinKit */; };
-		0F74B4DD66C67E1FF79378D1 /* HaishinKit in Frameworks */ = {isa = PBXBuildFile; productRef = 4954E7DE8A5C4156FE04E1B8 /* HaishinKit */; };
-		38EB7AE9D30F48D6957A6830 /* DiffusionCore in Frameworks */ = {isa = PBXBuildFile; productRef = CE0801FB9BADFA2EB2664576 /* DiffusionCore */; };
+		232FEF90A5B7E058B1FDE947 /* DiffusionCore in Frameworks */ = {isa = PBXBuildFile; productRef = F64BCB5D1FAC45538D0C8FE1 /* DiffusionCore */; };
+		C018D574F1600C71583099BF /* HaishinKit in Frameworks */ = {isa = PBXBuildFile; productRef = 8169C6092B648C440D8D772C /* HaishinKit */; };
+		E9C5BDD2D0BC675B675DB748 /* RTMPHaishinKit in Frameworks */ = {isa = PBXBuildFile; productRef = 4120729160D7C7F1B187D319 /* RTMPHaishinKit */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		DC9EC851CAB5FFFB8D4A5A1B /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 230D91B0A0D2FE835CDD35EF /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = EBFE8C81017381B6299FD4AB;
+			remoteInfo = DiffusionVolley;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
-		9F6C8BAC0130936057B0A39B /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
-		CAF8B994D47B0B2D20708A1D /* DiffusionVolley.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DiffusionVolley.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		B0BB0ADE1288DC365C823EA1 /* DiffusionVolleyTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = DiffusionVolleyTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		D951EB46A5E63F01556DCDC1 /* DiffusionVolley.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DiffusionVolley.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		183DBF593FCA37829F157768 /* DiffusionVolley */ = {
+		AD7DD636EC3D941CA8747565 /* DiffusionVolleyTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
+			path = DiffusionVolleyTests;
+			sourceTree = "<group>";
+		};
+		BD44E2CA06A62468ECB01CA7 /* DiffusionVolley */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
 			);
@@ -28,73 +45,103 @@
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
-		6533F2AC840714CA2511B008 /* Frameworks */ = {
+		833D030EADB6C9370C98A091 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				0F74B4DD66C67E1FF79378D1 /* HaishinKit in Frameworks */,
-				04FD842C8CF22E833E74FD50 /* RTMPHaishinKit in Frameworks */,
-				38EB7AE9D30F48D6957A6830 /* DiffusionCore in Frameworks */,
+				C018D574F1600C71583099BF /* HaishinKit in Frameworks */,
+				E9C5BDD2D0BC675B675DB748 /* RTMPHaishinKit in Frameworks */,
+				232FEF90A5B7E058B1FDE947 /* DiffusionCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		EF9118E6BCD6DF3D1AD071CE /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		737905C8288EC97DB5C58CFE = {
+		88957EACD2C436DF48314549 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				98848DC506FDA789E58D7A51 /* Products */,
-				183DBF593FCA37829F157768 /* DiffusionVolley */,
-			);
-			sourceTree = "<group>";
-		};
-		98848DC506FDA789E58D7A51 /* Products */ = {
-			isa = PBXGroup;
-			children = (
-				CAF8B994D47B0B2D20708A1D /* DiffusionVolley.app */,
+				D951EB46A5E63F01556DCDC1 /* DiffusionVolley.app */,
+				B0BB0ADE1288DC365C823EA1 /* DiffusionVolleyTests.xctest */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		DFD776A6608A8760B6808948 = {
+			isa = PBXGroup;
+			children = (
+				88957EACD2C436DF48314549 /* Products */,
+				BD44E2CA06A62468ECB01CA7 /* DiffusionVolley */,
+				AD7DD636EC3D941CA8747565 /* DiffusionVolleyTests */,
+			);
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		4ECC37541BDA824F8F99A769 /* DiffusionVolley */ = {
+		D30FDBDF02B85C563BBAFA87 /* DiffusionVolleyTests */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = F00F105BA554B93EC98BED7F /* Build configuration list for PBXNativeTarget "DiffusionVolley" */;
+			buildConfigurationList = DA5FA3AF8147457C16798301 /* Build configuration list for PBXNativeTarget "DiffusionVolleyTests" */;
 			buildPhases = (
-				6D8D8C3EA220321DBBCE8869 /* Sources */,
-				6533F2AC840714CA2511B008 /* Frameworks */,
-				2CCC2BBF75EFB800AB0772AB /* Resources */,
+				9959415C688B7CC65FFD7632 /* Sources */,
+				EF9118E6BCD6DF3D1AD071CE /* Frameworks */,
+				6D432A705023B808BAB14264 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				8F228FA976E1EF0F63738232 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				AD7DD636EC3D941CA8747565 /* DiffusionVolleyTests */,
+			);
+			name = DiffusionVolleyTests;
+			productName = DiffusionVolleyTests;
+			productReference = B0BB0ADE1288DC365C823EA1 /* DiffusionVolleyTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		EBFE8C81017381B6299FD4AB /* DiffusionVolley */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 49352BBAEB4733EF97FCAC8F /* Build configuration list for PBXNativeTarget "DiffusionVolley" */;
+			buildPhases = (
+				3D182093FA8D20F4BE07EE8A /* Sources */,
+				833D030EADB6C9370C98A091 /* Frameworks */,
+				5486989199C9017C0B5B60E3 /* Resources */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
-				183DBF593FCA37829F157768 /* DiffusionVolley */,
+				BD44E2CA06A62468ECB01CA7 /* DiffusionVolley */,
 			);
 			name = DiffusionVolley;
 			packageProductDependencies = (
-				4954E7DE8A5C4156FE04E1B8 /* HaishinKit */,
-				6FE91E1E7CF10566847EAE60 /* RTMPHaishinKit */,
-				CE0801FB9BADFA2EB2664576 /* DiffusionCore */,
+				8169C6092B648C440D8D772C /* HaishinKit */,
+				4120729160D7C7F1B187D319 /* RTMPHaishinKit */,
+				F64BCB5D1FAC45538D0C8FE1 /* DiffusionCore */,
 			);
 			productName = DiffusionVolley;
-			productReference = CAF8B994D47B0B2D20708A1D /* DiffusionVolley.app */;
+			productReference = D951EB46A5E63F01556DCDC1 /* DiffusionVolley.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
-		0493D0E80A53CCE2FEB19935 /* Project object */ = {
+		230D91B0A0D2FE835CDD35EF /* Project object */ = {
 			isa = PBXProject;
 			attributes = {
 				LastSwiftUpdateCheck = 1600;
 				LastUpgradeCheck = 1600;
 			};
-			buildConfigurationList = 0D4AA5AC24F5B20CC61355A9 /* Build configuration list for PBXProject "DiffusionVolley" */;
+			buildConfigurationList = 12E16FE68EA87300348602DE /* Build configuration list for PBXProject "DiffusionVolley" */;
 			compatibilityVersion = "Xcode 16.0";
 			developmentRegion = fr;
 			hasScannedForEncodings = 0;
@@ -102,24 +149,32 @@
 				fr,
 				Base,
 			);
-			mainGroup = 737905C8288EC97DB5C58CFE;
+			mainGroup = DFD776A6608A8760B6808948;
 			minimizedProjectReferenceProxies = 0;
 			packageReferences = (
-				5ABE7E8E1A004A606C430FFC /* XCRemoteSwiftPackageReference "HaishinKit.swift" */,
-				93B6DF010872E61ECF380D50 /* XCLocalSwiftPackageReference "DiffusionCore" */,
+				576C64463F44D5D3F2870CA7 /* XCRemoteSwiftPackageReference "HaishinKit.swift" */,
+				CEC262C9A4293DAAD14F1C52 /* XCLocalSwiftPackageReference "DiffusionCore" */,
 			);
 			preferredProjectObjectVersion = 100;
-			productRefGroup = 98848DC506FDA789E58D7A51 /* Products */;
+			productRefGroup = 88957EACD2C436DF48314549 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				4ECC37541BDA824F8F99A769 /* DiffusionVolley */,
+				EBFE8C81017381B6299FD4AB /* DiffusionVolley */,
+				D30FDBDF02B85C563BBAFA87 /* DiffusionVolleyTests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
-		2CCC2BBF75EFB800AB0772AB /* Resources */ = {
+		5486989199C9017C0B5B60E3 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		6D432A705023B808BAB14264 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -129,7 +184,14 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
-		6D8D8C3EA220321DBBCE8869 /* Sources */ = {
+		3D182093FA8D20F4BE07EE8A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		9959415C688B7CC65FFD7632 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -138,8 +200,43 @@
 		};
 /* End PBXSourcesBuildPhase section */
 
+/* Begin PBXTargetDependency section */
+		8F228FA976E1EF0F63738232 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = DiffusionVolley;
+			target = EBFE8C81017381B6299FD4AB /* DiffusionVolley */;
+			targetProxy = DC9EC851CAB5FFFB8D4A5A1B /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
 /* Begin XCBuildConfiguration section */
-		09ED544AEC57D741CFED167F /* Release */ = {
+		1011ADCA724607FB473E6694 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = app.diffusionvolley.ios.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/DiffusionVolley.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/DiffusionVolley";
+			};
+			name = Debug;
+		};
+		5EE089D75AEE581ABAD6B9FD /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = app.diffusionvolley.ios.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/DiffusionVolley.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/DiffusionVolley";
+			};
+			name = Release;
+		};
+		6061B4F42306EE95126CFA91 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
@@ -168,7 +265,92 @@
 			};
 			name = Release;
 		};
-		2CF71DC9EF9FDFA05B412518 /* Debug */ = {
+		B5191AA55550EFE6134F251B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		C4DF428CC20E14A296210541 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Diffusion Volley";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES;
+				INFOPLIST_KEY_NSCameraUsageDescription = "La caméra filme le match que vous diffusez ou enregistrez.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Le micro capte le son du match que vous diffusez ou enregistrez.";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Les vidéos enregistrées sont ajoutées à vos photos.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIFileSharingEnabled = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = app.diffusionvolley.ios;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		E22953CB7BB08EEB4741A4F5 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -219,116 +401,44 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
 			};
 			name = Debug;
 		};
-		73803C775F8C947B39A2B63E /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				ENABLE_USER_SCRIPT_SANDBOXING = YES;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = "Diffusion Volley";
-				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
-				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES;
-				INFOPLIST_KEY_NSCameraUsageDescription = "La caméra filme le match que vous diffusez ou enregistrez.";
-				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Le micro capte le son du match que vous diffusez ou enregistrez.";
-				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Les vidéos enregistrées sont ajoutées à vos photos.";
-				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
-				INFOPLIST_KEY_UIFileSharingEnabled = YES;
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-				);
-				MARKETING_VERSION = 0.1;
-				PRODUCT_BUNDLE_IDENTIFIER = app.diffusionvolley.ios;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = 1;
-			};
-			name = Debug;
-		};
-		DDB747DF3B9C4D2664B5A8FB /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ALWAYS_SEARCH_USER_PATHS = NO;
-				CLANG_ANALYZER_NONNULL = YES;
-				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
-				CLANG_CXX_LIBRARY = "libc++";
-				CLANG_ENABLE_MODULES = YES;
-				CLANG_ENABLE_OBJC_ARC = YES;
-				CLANG_ENABLE_OBJC_WEAK = YES;
-				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
-				CLANG_WARN_BOOL_CONVERSION = YES;
-				CLANG_WARN_COMMA = YES;
-				CLANG_WARN_CONSTANT_CONVERSION = YES;
-				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
-				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
-				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
-				CLANG_WARN_EMPTY_BODY = YES;
-				CLANG_WARN_ENUM_CONVERSION = YES;
-				CLANG_WARN_INFINITE_RECURSION = YES;
-				CLANG_WARN_INT_CONVERSION = YES;
-				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
-				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
-				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
-				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
-				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
-				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
-				CLANG_WARN_STRICT_PROTOTYPES = YES;
-				CLANG_WARN_SUSPICIOUS_MOVE = YES;
-				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
-				CLANG_WARN_UNREACHABLE_CODE = YES;
-				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
-				COPY_PHASE_STRIP = NO;
-				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
-				ENABLE_NS_ASSERTIONS = NO;
-				ENABLE_STRICT_OBJC_MSGSEND = YES;
-				GCC_C_LANGUAGE_STANDARD = gnu11;
-				GCC_NO_COMMON_BLOCKS = YES;
-				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
-				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
-				GCC_WARN_UNDECLARED_SELECTOR = YES;
-				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
-				GCC_WARN_UNUSED_FUNCTION = YES;
-				GCC_WARN_UNUSED_VARIABLE = YES;
-				MTL_ENABLE_DEBUG_INFO = NO;
-				MTL_FAST_MATH = YES;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_COMPILATION_MODE = wholemodule;
-				SWIFT_OPTIMIZATION_LEVEL = "-O";
-				SWIFT_VERSION = 5.0;
-			};
-			name = Release;
-		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		0D4AA5AC24F5B20CC61355A9 /* Build configuration list for PBXProject "DiffusionVolley" */ = {
+		12E16FE68EA87300348602DE /* Build configuration list for PBXProject "DiffusionVolley" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				2CF71DC9EF9FDFA05B412518 /* Debug */,
-				DDB747DF3B9C4D2664B5A8FB /* Release */,
+				E22953CB7BB08EEB4741A4F5 /* Debug */,
+				B5191AA55550EFE6134F251B /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		F00F105BA554B93EC98BED7F /* Build configuration list for PBXNativeTarget "DiffusionVolley" */ = {
+		49352BBAEB4733EF97FCAC8F /* Build configuration list for PBXNativeTarget "DiffusionVolley" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				09ED544AEC57D741CFED167F /* Release */,
-				73803C775F8C947B39A2B63E /* Debug */,
+				6061B4F42306EE95126CFA91 /* Release */,
+				C4DF428CC20E14A296210541 /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		DA5FA3AF8147457C16798301 /* Build configuration list for PBXNativeTarget "DiffusionVolleyTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5EE089D75AEE581ABAD6B9FD /* Release */,
+				1011ADCA724607FB473E6694 /* Debug */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
@@ -336,14 +446,14 @@
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
-		93B6DF010872E61ECF380D50 /* XCLocalSwiftPackageReference "DiffusionCore" */ = {
+		CEC262C9A4293DAAD14F1C52 /* XCLocalSwiftPackageReference "DiffusionCore" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = DiffusionCore;
 		};
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCRemoteSwiftPackageReference section */
-		5ABE7E8E1A004A606C430FFC /* XCRemoteSwiftPackageReference "HaishinKit.swift" */ = {
+		576C64463F44D5D3F2870CA7 /* XCRemoteSwiftPackageReference "HaishinKit.swift" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/HaishinKit/HaishinKit.swift";
 			requirement = {
@@ -354,21 +464,21 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		4954E7DE8A5C4156FE04E1B8 /* HaishinKit */ = {
+		4120729160D7C7F1B187D319 /* RTMPHaishinKit */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = 5ABE7E8E1A004A606C430FFC /* XCRemoteSwiftPackageReference "HaishinKit.swift" */;
-			productName = HaishinKit;
-		};
-		6FE91E1E7CF10566847EAE60 /* RTMPHaishinKit */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 5ABE7E8E1A004A606C430FFC /* XCRemoteSwiftPackageReference "HaishinKit.swift" */;
+			package = 576C64463F44D5D3F2870CA7 /* XCRemoteSwiftPackageReference "HaishinKit.swift" */;
 			productName = RTMPHaishinKit;
 		};
-		CE0801FB9BADFA2EB2664576 /* DiffusionCore */ = {
+		8169C6092B648C440D8D772C /* HaishinKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 576C64463F44D5D3F2870CA7 /* XCRemoteSwiftPackageReference "HaishinKit.swift" */;
+			productName = HaishinKit;
+		};
+		F64BCB5D1FAC45538D0C8FE1 /* DiffusionCore */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = DiffusionCore;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
-	rootObject = 0493D0E80A53CCE2FEB19935 /* Project object */;
+	rootObject = 230D91B0A0D2FE835CDD35EF /* Project object */;
 }

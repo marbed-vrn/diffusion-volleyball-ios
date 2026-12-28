@@ -7,16 +7,31 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  build:
+  test:
     runs-on: macos-26
-    timeout-minutes: 40
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
-      - name: Tests des règles et du pointage
+      - name: Règles et pointage
         run: swift test --package-path DiffusionCore
-      - name: Compilation
+      - name: Compilation pour iPhone
         run: |
           set -o pipefail
           xcodebuild build -project DiffusionVolley.xcodeproj -scheme DiffusionVolley \
-            -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO | tee build.log | grep -E 'error:|warning: .*DiffusionVolley|BUILD' || { tail -60 build.log; exit 1; }
+            -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO > build.log 2>&1 || { grep -E 'error:' build.log | sort -u; tail -30 build.log; exit 1; }
+          grep -E 'warning:.*' build.log | grep "$PWD/Diffusion" | sort -u || true
+      - name: Outils
+        run: brew install --quiet mediamtx ffmpeg jq
+      - name: Simulateur et diffusion RTMP
+        run: outils/tester.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: resultats
+          path: resultats
+          if-no-files-found: ignore

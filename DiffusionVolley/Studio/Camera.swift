@@ -163,7 +163,7 @@ final class Camera {
 
 /// L'image transparente posée sur la vidéo par HaishinKit.
 @ScreenActor
-private final class OverlayLayer {
+final class OverlayLayer {
     private lazy var object: ImageScreenObject = {
         let object = ImageScreenObject()
         object.size = Overlay.size

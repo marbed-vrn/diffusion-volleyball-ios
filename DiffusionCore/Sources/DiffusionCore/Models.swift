@@ -179,6 +179,14 @@ public struct Destination: Identifiable, Hashable, Sendable, Decodable {
     public var url: String
     public var streamKey: String
 
+    public init(id: String, name: String, platform: Platform, url: String, streamKey: String) {
+        self.id = id
+        self.name = name
+        self.platform = platform
+        self.url = url
+        self.streamKey = streamKey
+    }
+
     private enum CodingKeys: String, CodingKey { case id, name, platform, url, streamKey = "stream_key" }
 }
 

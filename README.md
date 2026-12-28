@@ -18,6 +18,7 @@ Avec un compte Apple gratuit, l'application cesse de s'ouvrir après 7 jours. Re
 
 - `DiffusionCore` : règles du pointage, modèles, accès à Base44 et file d'envoi des points. Se teste sans iPhone avec `swift test --package-path DiffusionCore`.
 - `DiffusionVolley/Studio` : caméra, tableau dessiné sur l'image et diffusion.
+- `outils/tester.sh` : lance les tests dans un simulateur et diffuse vers un serveur RTMP local. GitHub le fait à chaque envoi de code.
 - `DiffusionVolley/Compte` et `DiffusionVolley/Reglages` : connexion et formulaires.
 
 Les règles du pointage existent aussi dans l'application Base44 (`src/lib/volleyball.js`). `DiffusionCoreTests/Ressources/parties.json` contient des parties jouées par cette version ; les tests vérifient que les deux donnent les mêmes résultats.
