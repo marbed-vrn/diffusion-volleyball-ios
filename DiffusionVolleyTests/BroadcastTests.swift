@@ -45,11 +45,21 @@ final class BroadcastTests: XCTestCase {
         XCTAssertNotNil(UIFont(name: OverlayFont.bold.rawValue, size: 20), "La police n'est pas chargée")
     }
 
+    func testDisposition() async throws {
+        let logos = LogoStore()
+        var settings = settings
+        settings.board = Placement(.bottomRight, scale: 140)
+        settings.sponsor = Placement(.bottomRight, scale: 150)
+        let live = live.applying(.timeout(.away), format: MatchFormat(), now: 0)
+        try save(UIImage(cgImage: XCTUnwrap(Overlay(settings: settings, live: live, logos: logos, now: 4000).image())), "disposition")
+    }
+
     func testEcrans() async throws {
         let scene = try XCTUnwrap(AppDelegate.windowScene)
         let account = Account()
         let screens: [(String, CGSize, AnyView)] = [
             ("connexion", CGSize(width: 393, height: 852), AnyView(SignInView())),
+            ("reglage-disposition", CGSize(width: 852, height: 393), AnyView(LayoutSheet(settings: .constant(settings)))),
             ("camera", CGSize(width: 852, height: 393), AnyView(StudioView(match: Match(id: "essai", settings: settings, live: live), client: nil))),
         ]
         for (name, size, view) in screens {

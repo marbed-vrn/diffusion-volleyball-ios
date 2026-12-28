@@ -12,6 +12,8 @@ struct StudioView: View {
     @State private var camera = Camera()
     @State private var logos = LogoStore()
     @State private var score: ScoreStore
+    @State private var settings: MatchSettings
+    @State private var isChoosingLayout = false
     @State private var problem: String?
     @State private var isChoosingLive = false
     @State private var isLeaving = false
@@ -20,6 +22,7 @@ struct StudioView: View {
     init(match: Match, client: Base44Client?) {
         self.match = match
         self.client = client
+        _settings = State(initialValue: match.settings)
         _score = State(initialValue: ScoreStore(
             live: match.live,
             format: match.settings.format,
@@ -33,7 +36,7 @@ struct StudioView: View {
             TeamPad(team: teams[0], settings: match.settings, score: score)
             VStack(spacing: 6) {
                 preview
-                ControlBar(camera: camera, score: score, isLiveAvailable: client != nil, onLive: { isChoosingLive = true }, onRecord: toggleRecording, onClose: close)
+                ControlBar(camera: camera, score: score, isLiveAvailable: client != nil, onLive: { isChoosingLive = true }, onRecord: toggleRecording, onLayout: { isChoosingLayout = true }, onClose: close)
             }
             TeamPad(team: teams[1], settings: match.settings, score: score)
         }
@@ -62,6 +65,7 @@ struct StudioView: View {
             }
         }
         .sheet(isPresented: $isChoosingLive) { LiveSheet(camera: camera) }
+        .sheet(isPresented: $isChoosingLayout, onDismiss: saveLayout) { LayoutSheet(settings: $settings) }
         .confirmationDialog("Arrêter la diffusion et fermer la caméra?", isPresented: $isLeaving, titleVisibility: .visible) {
             Button("Arrêter et fermer", role: .destructive) { dismiss() }
         }
@@ -108,7 +112,7 @@ struct StudioView: View {
     /// Redessine le tableau quand son contenu change ; le décompte et les commanditaires suivent l'heure.
     private func refreshOverlay() async {
         while !Task.isCancelled {
-            camera.show(Overlay(settings: match.settings, live: score.live, logos: logos, now: Date().timeIntervalSince1970 * 1000))
+            camera.show(Overlay(settings: settings, live: score.live, logos: logos, now: Date().timeIntervalSince1970 * 1000))
             try? await Task.sleep(for: .milliseconds(200))
         }
     }
@@ -125,6 +129,17 @@ struct StudioView: View {
             }
         }
         await logos.load(teams: [match.settings.home.logo, match.settings.away.logo], sponsors: sponsors)
+    }
+
+    private func saveLayout() {
+        guard let client else { return }
+        Task {
+            do {
+                try await client.updateLayout(match.id, settings)
+            } catch {
+                problem = "La disposition est visible ici, mais n'a pas été enregistrée. \(error.localizedDescription)"
+            }
+        }
     }
 
     private func toggleRecording() {

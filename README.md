@@ -23,6 +23,8 @@ Avec un compte Apple gratuit, l'application cesse de s'ouvrir après 7 jours. Re
 
 Les règles du pointage existent aussi dans l'application Base44 (`src/lib/volleyball.js`). `DiffusionCoreTests/Ressources/parties.json` contient des parties jouées par cette version ; les tests vérifient que les deux donnent les mêmes résultats.
 
+Même principe pour la taille et l'emplacement du tableau et des commanditaires : `src/lib/layout.js` et `Layout.swift` donnent les mêmes positions, vérifiées avec `dispositions.json`.
+
 Les clés de diffusion ne sont jamais dans ce dépôt.
 
 ## Bibliothèques

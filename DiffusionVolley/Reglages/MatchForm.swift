@@ -53,6 +53,10 @@ struct MatchForm<Header: View, Footer: View>: View {
                     Stepper("Changer toutes les \(settings.sponsorInterval) s", value: $settings.sponsorInterval, in: 3...120)
                 }
             }
+            Section("Tableau à l'écran") { PlacementFields(placement: $settings.board, scales: ScreenLayout.boardScales) }
+            if settings.showSponsors {
+                Section("Commanditaires à l'écran") { PlacementFields(placement: $settings.sponsor, scales: ScreenLayout.sponsorScales) }
+            }
             footer
         }
         .toolbar {

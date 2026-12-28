@@ -24,6 +24,8 @@ public struct MatchSettings: Hashable, Sendable {
     public var format = MatchFormat()
     public var sponsorInterval = 10
     public var showSponsors = true
+    public var board = Placement(.topLeft)
+    public var sponsor = Placement(.bottomRight)
 
     public init() {}
 
@@ -37,6 +39,8 @@ extension MatchSettings: Codable {
         case awayName = "away_name", awayColor = "away_color", awayLogo = "away_logo"
         case sponsorInterval = "sponsor_interval", showSponsors = "show_sponsors"
         case bestOf = "best_of", points, tiebreak
+        case boardPosition = "board_position", boardScale = "board_scale"
+        case sponsorPosition = "sponsor_position", sponsorScale = "sponsor_scale"
     }
 
     public init(from decoder: Decoder) throws {
@@ -57,6 +61,10 @@ extension MatchSettings: Codable {
         try read(.tiebreak, into: &format.tiebreak)
         try read(.sponsorInterval, into: &sponsorInterval)
         try read(.showSponsors, into: &showSponsors)
+        try read(.boardPosition, into: &board.position)
+        try read(.boardScale, into: &board.scale)
+        try read(.sponsorPosition, into: &sponsor.position)
+        try read(.sponsorScale, into: &sponsor.scale)
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -73,6 +81,10 @@ extension MatchSettings: Codable {
         try values.encode(format.tiebreak, forKey: .tiebreak)
         try values.encode(sponsorInterval, forKey: .sponsorInterval)
         try values.encode(showSponsors, forKey: .showSponsors)
+        try values.encode(board.position, forKey: .boardPosition)
+        try values.encode(board.scale, forKey: .boardScale)
+        try values.encode(sponsor.position, forKey: .sponsorPosition)
+        try values.encode(sponsor.scale, forKey: .sponsorScale)
     }
 }
 

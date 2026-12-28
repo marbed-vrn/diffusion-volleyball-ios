@@ -56,6 +56,23 @@ public struct Base44Client: Sendable {
         try await send("PUT", entity("Match", id), body: settings)
     }
 
+    private struct LayoutChange: Encodable {
+        let settings: MatchSettings
+
+        func encode(to encoder: Encoder) throws {
+            var values = encoder.container(keyedBy: MatchSettings.CodingKeys.self)
+            try values.encode(settings.board.position, forKey: .boardPosition)
+            try values.encode(settings.board.scale, forKey: .boardScale)
+            try values.encode(settings.sponsor.position, forKey: .sponsorPosition)
+            try values.encode(settings.sponsor.scale, forKey: .sponsorScale)
+        }
+    }
+
+    /// Enregistre seulement la taille et l'emplacement.
+    public func updateLayout(_ id: String, _ settings: MatchSettings) async throws {
+        let _: Match = try await send("PUT", entity("Match", id), body: LayoutChange(settings: settings))
+    }
+
     public func deleteMatch(_ id: String) async throws { try await delete("Match", id) }
 
     private struct ScoreRequest: Encodable {

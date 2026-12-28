@@ -77,27 +77,40 @@ private struct Painter {
             drawCard()
             return
         }
-        drawScoreboard()
-        drawTimeout()
-        drawSponsor()
+        let width = ScreenLayout.boardWidth(sets: play.sets.count, finished: play.finished)
+        let layout = ScreenLayout(overlay.settings, boardWidth: width)
+        at(layout.board, layout.boardScale) {
+            drawScoreboard(width: width)
+            drawTimeout(x: layout.timeoutX, y: layout.timeoutY)
+        }
+        if overlay.settings.showSponsors, !overlay.sponsors.isEmpty {
+            at(layout.sponsor, layout.sponsorScale) { drawSponsor() }
+        }
     }
 
     // MARK: Tableau
 
-    private func drawScoreboard() {
-        let x: CGFloat = 32, y: CGFloat = 28
-        let width = 306 + CGFloat(play.sets.count) * 40 + (play.finished ? 8 : 62)
-        let frame = CGRect(x: x, y: y, width: width, height: 30 + Self.row * 2)
+    /// Dessine à partir de (0, 0) : l'emplacement et la taille viennent de la disposition.
+    private func at(_ box: Box, _ scale: Double, _ draw: () -> Void) {
+        context.saveGState()
+        context.translateBy(x: box.x, y: box.y)
+        context.scaleBy(x: scale, y: scale)
+        draw()
+        context.restoreGState()
+    }
+
+    private func drawScoreboard(width: CGFloat) {
+        let frame = CGRect(x: 0, y: 0, width: width, height: ScreenLayout.boardHeight)
         context.saveGState()
         UIBezierPath(roundedRect: frame, cornerRadius: 8).addClip()
         fill(frame, Self.panel)
-        text(play.finished ? "Match terminé" : "Manche \(play.set)", x + 22, y + 15, 19, .semibold, Self.accent)
-        text("Manches \(overlay.setsWon.home)-\(overlay.setsWon.away)", x + 268, y + 15, 19, .semibold, Self.soft, align: .right)
+        text(play.finished ? "Match terminé" : "Manche \(play.set)", 22, 15, 19, .semibold, Self.accent)
+        text("Manches \(overlay.setsWon.home)-\(overlay.setsWon.away)", 268, 15, 19, .semibold, Self.soft, align: .right)
         for i in play.sets.indices {
-            text("M\(i + 1)", x + 324 + CGFloat(i) * 40, y + 15, 16, .medium, Self.faint, align: .center)
+            text("M\(i + 1)", 324 + CGFloat(i) * 40, 15, 16, .medium, Self.faint, align: .center)
         }
-        drawRow(.home, logo: overlay.homeLogo, x: x, y: y + 28, width: width)
-        drawRow(.away, logo: overlay.awayLogo, x: x, y: y + 30 + Self.row, width: width)
+        drawRow(.home, logo: overlay.homeLogo, x: 0, y: 28, width: width)
+        drawRow(.away, logo: overlay.awayLogo, x: 0, y: 30 + Self.row, width: width)
         context.restoreGState()
     }
 
@@ -122,20 +135,20 @@ private struct Painter {
         }
     }
 
-    private func drawTimeout() {
+    private func drawTimeout(x: CGFloat, y: CGFloat) {
         guard let team = overlay.timeout else { return }
         let side = overlay.settings[team]
-        let frame = CGRect(x: 32, y: 158, width: 306, height: 38)
+        let frame = CGRect(x: x, y: y, width: 306, height: 38)
         rounded(frame, 8, UIColor(hex: side.color))
         rounded(frame, 8, UIColor.ink.withAlphaComponent(0.45))
-        text("Temps mort \(side.name)", 46, 178, 22, max: 236)
-        text("\(overlay.timeoutSeconds)", 324, 178, 24, .bold, Self.accent, align: .right)
+        text("Temps mort \(side.name)", x + 14, y + 20, 22, max: 236)
+        text("\(overlay.timeoutSeconds)", x + 292, y + 20, 24, .bold, Self.accent, align: .right)
     }
 
     private func drawSponsor() {
-        guard overlay.settings.showSponsors, !overlay.sponsors.isEmpty else { return }
-        rounded(CGRect(x: 1038, y: 588, width: 210, height: 100), 10, UIColor.white.withAlphaComponent(0.95))
-        contain(overlay.sponsors[overlay.sponsorIndex], CGRect(x: 1050, y: 598, width: 186, height: 80))
+        let frame = CGRect(x: 0, y: 0, width: ScreenLayout.sponsorWidth, height: ScreenLayout.sponsorHeight)
+        rounded(frame, 10, UIColor.white.withAlphaComponent(0.95))
+        contain(overlay.sponsors[overlay.sponsorIndex], frame.insetBy(dx: 12, dy: 10))
     }
 
     // MARK: Écran plein, avant le match et pendant les pauses
