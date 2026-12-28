@@ -39,7 +39,16 @@ jobs:
             -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO > build.log 2>&1 || { grep -E 'error:' build.log | sort -u; tail -30 build.log; exit 1; }
           grep -E 'warning:.*' build.log | grep "$PWD/Diffusion" | sort -u || true
       - name: Outils
-        run: brew install --quiet mediamtx ffmpeg jq
+        # Des programmes déjà compilés : sur un Mac Intel, Homebrew compile ffmpeg pendant plus de dix minutes.
+        run: |
+          mkdir -p "$RUNNER_TEMP/outils" && cd "$RUNNER_TEMP/outils"
+          arch=$([ "$(uname -m)" = arm64 ] && echo arm64 || echo amd64)
+          curl -fsSL --retry 5 https://github.com/bluenviron/mediamtx/releases/download//mediamtx__darwin_$arch.tar.gz | tar xz
+          npm install --silent ffmpeg-static ffprobe-static
+          ln -s "$(node -p 'require("ffmpeg-static")')" ffmpeg
+          ln -s "$(node -p 'require("ffprobe-static").path')" ffprobe
+          ./ffmpeg -version | head -1 && ./ffprobe -version | head -1 && jq --version
+          echo "$PWD" >> "$GITHUB_PATH"
       - name: Simulateur et diffusion RTMP
         run: outils/tester.sh
       - uses: actions/upload-artifact@v4
