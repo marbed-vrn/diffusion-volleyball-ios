@@ -53,6 +53,11 @@ struct MatchForm<Header: View, Footer: View>: View {
                     Stepper("Changer toutes les \(settings.sponsorInterval) s", value: $settings.sponsorInterval, in: 3...120)
                 }
             }
+            Section {
+                Toggle("Statistiques automatiques", isOn: $settings.showStats)
+            } footer: {
+                Text("Séries de points, balles de manche et de match, temps morts et fins de manche.")
+            }
             Section("Tableau à l'écran") { PlacementFields(placement: $settings.board, scales: ScreenLayout.boardScales) }
             if settings.showSponsors {
                 Section("Commanditaires à l'écran") { PlacementFields(placement: $settings.sponsor, scales: ScreenLayout.sponsorScales) }

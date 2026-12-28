@@ -8,7 +8,7 @@ final class LayoutTests: XCTestCase {
         let width: Double
         let board: [Double]
         let sponsor: [Double]
-        let timeout: [Double]
+        let banners: [[Double]]
     }
 
     func testMemeDispositionQueLaVersionWeb() throws {
@@ -17,8 +17,8 @@ final class LayoutTests: XCTestCase {
         XCTAssertFalse(examples.isEmpty)
         for example in examples {
             let layout = ScreenLayout(example.settings, boardWidth: example.width)
-            let actual = [layout.board, layout.sponsor].flatMap { [$0.x, $0.y, $0.width, $0.height] } + [layout.timeoutX, layout.timeoutY]
-            for (value, expected) in zip(actual, example.board + example.sponsor + example.timeout) {
+            let actual = [layout.board, layout.sponsor].flatMap { [$0.x, $0.y, $0.width, $0.height] } + layout.bannerY.flatMap { [layout.bannerX, $0] }
+            for (value, expected) in zip(actual, example.board + example.sponsor + example.banners.flatMap { $0 }) {
                 XCTAssertEqual(value, expected, accuracy: 0.001, "\(example)")
             }
         }

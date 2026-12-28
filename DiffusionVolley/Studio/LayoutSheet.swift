@@ -13,8 +13,9 @@ struct LayoutSheet: View {
                 if settings.showSponsors {
                     Section("Commanditaires") { PlacementFields(placement: $settings.sponsor, scales: ScreenLayout.sponsorScales) }
                 }
+                Section { Toggle("Statistiques automatiques", isOn: $settings.showStats) }
             }
-            .navigationTitle("Taille et emplacement")
+            .navigationTitle("Affichage")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) { Button("OK") { dismiss() } }

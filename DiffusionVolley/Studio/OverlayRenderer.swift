@@ -27,6 +27,9 @@ struct Overlay: Equatable {
     let display: Display
     let timeout: Team?
     let timeoutSeconds: Int
+    let stat: Stat?
+    /// Résumé entre les manches, pour l'écran de pause.
+    let summary: String
     let homeLogo: UIImage?
     let awayLogo: UIImage?
     let sponsors: [UIImage]
@@ -41,6 +44,8 @@ struct Overlay: Equatable {
         let remaining = ((live.timeout?.until ?? 0) - now) / 1000
         timeout = remaining > 0 ? live.timeout?.team : nil
         timeoutSeconds = remaining > 0 ? Int(remaining.rounded(.up)) : 0
+        stat = live.stat(settings, now: now)
+        summary = live.breakSummary(settings)
         homeLogo = logos[settings.home.logo]
         awayLogo = logos[settings.away.logo]
         sponsors = logos.sponsors
@@ -81,7 +86,7 @@ private struct Painter {
         let layout = ScreenLayout(overlay.settings, boardWidth: width)
         at(layout.board, layout.boardScale) {
             drawScoreboard(width: width)
-            drawTimeout(x: layout.timeoutX, y: layout.timeoutY)
+            drawBanners(layout)
         }
         if overlay.settings.showSponsors, !overlay.sponsors.isEmpty {
             at(layout.sponsor, layout.sponsorScale) { drawSponsor() }
@@ -135,14 +140,26 @@ private struct Painter {
         }
     }
 
-    private func drawTimeout(x: CGFloat, y: CGFloat) {
-        guard let team = overlay.timeout else { return }
-        let side = overlay.settings[team]
-        let frame = CGRect(x: x, y: y, width: 306, height: 38)
-        rounded(frame, 8, UIColor(hex: side.color))
-        rounded(frame, 8, UIColor.ink.withAlphaComponent(0.45))
-        text("Temps mort \(side.name)", x + 14, y + 20, 22, max: 236)
-        text("\(overlay.timeoutSeconds)", x + 292, y + 20, 24, .bold, Self.accent, align: .right)
+    private func drawBanners(_ layout: ScreenLayout) {
+        var places = layout.bannerY.map { CGPoint(x: layout.bannerX, y: $0) }
+        if let team = overlay.timeout {
+            drawBanner(at: places.removeFirst(), team: team, label: "Temps mort \(overlay.settings[team].name)", value: "\(overlay.timeoutSeconds)")
+        }
+        if let stat = overlay.stat { drawBanner(at: places[0], team: stat.team, label: stat.label, value: stat.value) }
+    }
+
+    /// Le libellé cède la place à la valeur.
+    private func drawBanner(at place: CGPoint, team: Team?, label: String, value: String) {
+        let frame = CGRect(x: place.x, y: place.y, width: ScreenLayout.bannerWidth, height: ScreenLayout.bannerHeight)
+        if let team {
+            rounded(frame, 8, UIColor(hex: overlay.settings[team].color))
+            rounded(frame, 8, UIColor.ink.withAlphaComponent(0.45))
+        } else {
+            rounded(frame, 8, Self.panel)
+        }
+        let valueWidth = NSAttributedString(string: value, attributes: [.font: OverlayFont.bold.size(23)]).size().width
+        text(value, frame.maxX - 14, frame.minY + 20, 23, .bold, Self.accent, align: .right)
+        text(label, frame.minX + 14, frame.minY + 20, 22, max: frame.width - 40 - valueWidth)
     }
 
     private func drawSponsor() {
@@ -166,9 +183,10 @@ private struct Painter {
         } else {
             text("\(overlay.setsWon.home) - \(overlay.setsWon.away)", center, 260, 110, align: .center)
         }
-        var played = play.sets
-        if !play.finished, play.points.total > 0 { played.append(play.points) }
-        text(played.map { "\($0.home)-\($0.away)" }.joined(separator: "    "), center, 440, 34, .semibold, Self.soft, align: .center, max: 1000)
+        var played = play.sets.map { "\($0.home)-\($0.away)" }
+        if !play.finished, play.points.total > 0 { played.append("\(play.home)-\(play.away)") }
+        text(played.joined(separator: "    "), center, 440, 34, .semibold, Self.soft, align: .center, max: 1000)
+        text(overlay.summary, center, 480, 24, .medium, Self.faint, align: .center, max: 1000)
         drawSponsorStrip()
     }
 

@@ -65,10 +65,11 @@ public struct Base44Client: Sendable {
             try values.encode(settings.board.scale, forKey: .boardScale)
             try values.encode(settings.sponsor.position, forKey: .sponsorPosition)
             try values.encode(settings.sponsor.scale, forKey: .sponsorScale)
+            try values.encode(settings.showStats, forKey: .showStats)
         }
     }
 
-    /// Enregistre seulement la taille et l'emplacement.
+    /// Enregistre seulement les réglages d'affichage : taille, emplacement et statistiques.
     public func updateLayout(_ id: String, _ settings: MatchSettings) async throws {
         let _: Match = try await send("PUT", entity("Match", id), body: LayoutChange(settings: settings))
     }

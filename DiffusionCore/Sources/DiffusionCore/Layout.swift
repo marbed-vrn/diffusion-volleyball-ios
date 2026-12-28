@@ -66,16 +66,19 @@ public struct ScreenLayout: Equatable, Sendable {
     public static let boardHeight = 122.0
     public static let sponsorWidth = 210.0
     public static let sponsorHeight = 100.0
-    private static let timeoutHeight = 46.0
+    /// Temps mort et statistiques : des bandeaux empilés contre le tableau.
+    public static let bannerWidth = 354.0
+    public static let bannerHeight = 38.0
+    private static let bannerStep = 46.0
     private static let gap = 12.0
 
     public let board: Box
     public let boardScale: Double
     public let sponsor: Box
     public let sponsorScale: Double
-    /// Coin du temps mort, mesuré depuis le tableau avant sa mise à l'échelle.
-    public let timeoutX: Double
-    public let timeoutY: Double
+    /// Coins des bandeaux, mesurés depuis le tableau avant sa mise à l'échelle. Le premier touche le tableau.
+    public let bannerX: Double
+    public let bannerY: [Double]
 
     public static func boardWidth(sets: Int, finished: Bool) -> Double {
         306 + Double(sets) * 40 + (finished ? 8 : 62)
@@ -87,7 +90,7 @@ public struct ScreenLayout: Equatable, Sendable {
         let s = Self.factor(settings.sponsor.scale, in: Self.sponsorScales)
         // Le commanditaire évite l'espace que le tableau peut occuper pendant tout le match, pour ne pas bouger en cours de jeu.
         let widest = Self.boardWidth(sets: settings.format.bestOf - 1, finished: false)
-        let reserved = Box(position, width: widest * k, height: (Self.boardHeight + Self.timeoutHeight) * k)
+        let reserved = Box(position, width: widest * k, height: (Self.boardHeight + Self.bannerStep * (settings.showStats ? 2 : 1)) * k)
         var sponsor = Box(settings.sponsor.position, width: Self.sponsorWidth * s, height: Self.sponsorHeight * s)
         if reserved.touches(sponsor, gap: Self.gap) {
             sponsor.y = position.isTop ? reserved.y + reserved.height + Self.gap : reserved.y - Self.gap - sponsor.height
@@ -96,8 +99,8 @@ public struct ScreenLayout: Equatable, Sendable {
         board = Box(position, width: width * k, height: Self.boardHeight * k)
         boardScale = k
         sponsorScale = s
-        timeoutX = (width - 306) * position.alignment
-        timeoutY = position.isTop ? 130 : -Self.timeoutHeight
+        bannerX = (width - Self.bannerWidth) * position.alignment
+        bannerY = [0, 1].map { position.isTop ? Self.boardHeight + 8 + $0 * Self.bannerStep : -($0 + 1) * Self.bannerStep }
     }
 
     private static func factor(_ percent: Int, in range: ClosedRange<Int>) -> Double {

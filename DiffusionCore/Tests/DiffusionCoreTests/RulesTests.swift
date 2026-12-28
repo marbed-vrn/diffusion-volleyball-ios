@@ -4,7 +4,8 @@ import XCTest
 final class RulesTests: XCTestCase {
     /// Une partie jouée par la version JavaScript : [id, action, heure, état attendu].
     private struct Game: Decodable {
-        let match: MatchFormat
+        let match: MatchSettings
+        let start: Live
         let steps: [Step]
     }
 
@@ -26,18 +27,24 @@ final class RulesTests: XCTestCase {
     private struct Expected: Decodable {
         let play: Play
         let timeout: Timeout?
+        let moment: Moment?
+        let stats: [Stat?]
+        let summary: String
         let scene: Display
         let h: Int
         let s: Int
         let over: Bool
         let won: Tally
 
-        private enum CodingKeys: String, CodingKey { case timeout, scene, h, s, over, won }
+        private enum CodingKeys: String, CodingKey { case timeout, moment, stats, summary, scene, h, s, over, won }
 
         init(from decoder: Decoder) throws {
             play = try Play(from: decoder)
             let values = try decoder.container(keyedBy: CodingKeys.self)
             timeout = try values.decodeIfPresent(Timeout.self, forKey: .timeout)
+            moment = try values.decodeIfPresent(Moment.self, forKey: .moment)
+            stats = try values.decode([Stat?].self, forKey: .stats)
+            summary = try values.decode(String.self, forKey: .summary)
             scene = try values.decode(Display.self, forKey: .scene)
             h = try values.decode(Int.self, forKey: .h)
             s = try values.decode(Int.self, forKey: .s)
@@ -51,16 +58,20 @@ final class RulesTests: XCTestCase {
         let games = try JSONDecoder().decode([Game].self, from: Data(contentsOf: url))
         XCTAssertFalse(games.isEmpty)
         for (g, game) in games.enumerated() {
-            var live = Live()
+            var live = game.start
+            let format = game.match.format
             for (i, step) in game.steps.enumerated() {
-                live = live.applyingOnce(step.action, id: step.id, format: game.match, now: step.now)
+                live = live.applyingOnce(step.action, id: step.id, format: format, now: step.now)
                 let place = "partie \(g), étape \(i)"
                 XCTAssertEqual(live.play, step.expected.play, place)
                 XCTAssertEqual(live.timeout, step.expected.timeout, place)
+                XCTAssertEqual(live.moment, step.expected.moment, place)
+                XCTAssertEqual([0, 2000, 5000, 9999, 12000].map { live.stat(game.match, now: step.now + $0) }, step.expected.stats, place)
+                XCTAssertEqual(live.breakSummary(game.match), step.expected.summary, place)
                 XCTAssertEqual(live.scene, step.expected.scene, place)
                 XCTAssertEqual(live.history.count, step.expected.h, place)
                 XCTAssertEqual(live.seen.count, step.expected.s, place)
-                XCTAssertEqual(live.isSetOver(game.match), step.expected.over, place)
+                XCTAssertEqual(live.isSetOver(format), step.expected.over, place)
                 XCTAssertEqual(live.setsWon, step.expected.won, place)
             }
         }
@@ -72,7 +83,7 @@ final class RulesTests: XCTestCase {
         let data = try JSONEncoder().encode(live)
         XCTAssertEqual(try JSONDecoder().decode(Live.self, from: data), live)
         let json = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
-        let expected: Set = ["set", "home", "away", "serving", "sets", "swapped", "finished", "timeouts", "timeout", "scene", "history", "seen"]
+        let expected: Set = ["set", "home", "away", "serving", "sets", "swapped", "finished", "timeouts", "timeout", "log", "started", "moment", "scene", "history", "seen"]
         XCTAssertEqual(Set(json.keys), expected)
     }
 

@@ -63,7 +63,7 @@ struct ControlBar: View {
                 Text("Avant le match").tag(Display.start)
                 Text("Pause").tag(Display.pause)
             }
-            Button("Taille et emplacement", systemImage: "rectangle.inset.topleft.filled", action: onLayout)
+            Button("Affichage et statistiques", systemImage: "rectangle.inset.topleft.filled", action: onLayout)
             Button("Inverser les côtés", systemImage: "arrow.left.arrow.right") { score.dispatch(.swap) }
             Button("Terminer la manche", systemImage: "flag.checkered") { score.dispatch(.endSet) }
                 .disabled(score.live.finished || score.live.home == score.live.away)

@@ -78,7 +78,7 @@ extension Live {
         !play.finished && max(play.home, play.away) >= format.target(set: play.set) && abs(play.home - play.away) >= 2
     }
 
-    /// `now` (ms) ne sert qu'au décompte du temps mort.
+    /// `now` (ms) sert au temps mort, à la durée des manches et aux bandeaux.
     public func applying(_ action: Action, format: MatchFormat, now: Double) -> Live {
         var next = self
         switch action {
@@ -87,11 +87,16 @@ extension Live {
             next.remember()
             next.play.points[team] += 1
             next.play.serving = team
+            next.play.log.append(team.letter)
+            next.play.started = play.started ?? now
+            next.moment = Moment(type: .point, at: now)
             next.timeout = nil
         case .minus(let team):
             guard !play.finished, play.points[team] > 0 else { return self }
             next.remember()
             next.play.points[team] -= 1
+            if let last = play.log.lastIndex(of: team.letter) { next.play.log.remove(at: last) }
+            next.moment = nil
         case .serve(let team):
             guard !play.finished else { return self }
             next.remember()
@@ -103,11 +108,11 @@ extension Live {
             } else {
                 next.remember()
                 next.play.timeouts[team] += 1
-                next.timeout = Timeout(team: team, until: now + Self.timeoutSeconds * 1000)
+                next.timeout = Timeout(team: team, at: now, until: now + Self.timeoutSeconds * 1000)
             }
         case .endSet:
             guard !play.finished, play.home != play.away else { return self }
-            next.endSet(format)
+            next.endSet(format, now: now)
         case .swap:
             next.play.swapped.toggle()
         case .scene(let scene):
@@ -119,6 +124,7 @@ extension Live {
             guard let last = next.history.popLast() else { return self }
             next.play = last
             next.timeout = nil
+            next.moment = nil
         }
         return next
     }
@@ -134,10 +140,12 @@ extension Live {
         history = Array((history + [play]).suffix(Self.maxHistory))
     }
 
-    private mutating func endSet(_ format: MatchFormat) {
+    private mutating func endSet(_ format: MatchFormat, now: Double) {
         remember()
         timeout = nil
-        play.sets.append(play.points)
+        moment = Moment(type: .set, at: now)
+        let seconds = play.started.map { Int(((now - $0) / 1000).rounded()) }
+        play.sets.append(PlayedSet(home: play.home, away: play.away, seconds: seconds))
         play.serving = nil
         if max(setsWon.home, setsWon.away) * 2 > format.bestOf {
             play.finished = true
@@ -147,5 +155,7 @@ extension Live {
         play.points = Tally()
         play.swapped.toggle()
         play.timeouts = Tally()
+        play.log = ""
+        play.started = nil
     }
 }

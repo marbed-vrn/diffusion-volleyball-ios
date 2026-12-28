@@ -26,6 +26,7 @@ public struct MatchSettings: Hashable, Sendable {
     public var showSponsors = true
     public var board = Placement(.topLeft)
     public var sponsor = Placement(.bottomRight)
+    public var showStats = true
 
     public init() {}
 
@@ -41,6 +42,7 @@ extension MatchSettings: Codable {
         case bestOf = "best_of", points, tiebreak
         case boardPosition = "board_position", boardScale = "board_scale"
         case sponsorPosition = "sponsor_position", sponsorScale = "sponsor_scale"
+        case showStats = "show_stats"
     }
 
     public init(from decoder: Decoder) throws {
@@ -65,6 +67,7 @@ extension MatchSettings: Codable {
         try read(.boardScale, into: &board.scale)
         try read(.sponsorPosition, into: &sponsor.position)
         try read(.sponsorScale, into: &sponsor.scale)
+        try read(.showStats, into: &showStats)
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -85,6 +88,7 @@ extension MatchSettings: Codable {
         try values.encode(board.scale, forKey: .boardScale)
         try values.encode(sponsor.position, forKey: .sponsorPosition)
         try values.encode(sponsor.scale, forKey: .sponsorScale)
+        try values.encode(showStats, forKey: .showStats)
     }
 }
 
