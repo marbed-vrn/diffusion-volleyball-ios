@@ -1,3 +1,4 @@
+import DiffusionCore
 import SwiftUI
 
 /// Démarrer et arrêter la diffusion vers chaque destination.
