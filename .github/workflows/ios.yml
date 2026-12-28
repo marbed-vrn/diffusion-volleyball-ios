@@ -24,6 +24,14 @@ jobs:
       - uses: actions/checkout@v4
       - name: Règles et pointage
         run: swift test --package-path DiffusionCore
+      - name: Bibliothèques
+        # HaishinKit télécharge de gros fichiers, et GitHub met parfois trop de temps à répondre.
+        run: |
+          for i in 1 2 3 4 5; do
+            xcodebuild -resolvePackageDependencies -project DiffusionVolley.xcodeproj -scheme DiffusionVolley && exit 0
+            sleep 15
+          done
+          exit 1
       - name: Compilation pour iPhone
         run: |
           set -o pipefail
