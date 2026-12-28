@@ -39,11 +39,13 @@ jobs:
             -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO > build.log 2>&1 || { grep -E 'error:' build.log | sort -u; tail -30 build.log; exit 1; }
           grep -E 'warning:.*' build.log | grep "$PWD/Diffusion" | sort -u || true
       - name: Outils
+        env:
+          GH_TOKEN: ${{ github.token }}
         # Des programmes déjà compilés : sur un Mac Intel, Homebrew compile ffmpeg pendant plus de dix minutes.
         run: |
           mkdir -p "$RUNNER_TEMP/outils" && cd "$RUNNER_TEMP/outils"
           arch=$([ "$(uname -m)" = arm64 ] && echo arm64 || echo amd64)
-          curl -fsSL --retry 5 https://github.com/bluenviron/mediamtx/releases/download//mediamtx__darwin_$arch.tar.gz | tar xz
+          gh release download --repo bluenviron/mediamtx --pattern "*_darwin_$arch.tar.gz" --output - | tar xz
           npm install --silent ffmpeg-static ffprobe-static
           ln -s "$(node -p 'require("ffmpeg-static")')" ffmpeg
           ln -s "$(node -p 'require("ffprobe-static").path')" ffprobe
