@@ -90,9 +90,13 @@ final class BroadcastTests: XCTestCase {
         try await layer.attach(to: mixer)
         let overlay = try XCTUnwrap(Overlay(settings: settings, live: live, logos: LogoStore(), now: 0).image())
         await layer.show(overlay)
+        // Comme dans l'application : les temps forts compressent déjà l'image avant le direct.
+        let clips = ClipBuffer()
+        await mixer.addOutput(clips)
         await mixer.startRunning()
         let feed = Task.detached { try await Self.feed(mixer) }
         defer { feed.cancel() }
+        try await Task.sleep(for: .seconds(8))
 
         let output = LiveOutput(destination: Destination(id: "1", name: "Test", platform: .rtmp, url: server, streamKey: "essai"), mixer: mixer)
         output.start()

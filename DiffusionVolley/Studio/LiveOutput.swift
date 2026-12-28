@@ -88,6 +88,7 @@ final class LiveOutput: Identifiable {
         // HaishinKit abandonne après 3 secondes sans réponse : trop court sur un réseau lent.
         let connection = RTMPConnection(requestTimeout: 8000)
         let stream = RTMPStream(connection: connection)
+        let feed = LiveFeed(stream: stream)
         let monitor = LinkMonitor(maximum: quality.videoBitRate) { [weak self] in await self?.update($0) }
         do {
             try await stream.setVideoSettings(VideoCodecSettings(
@@ -99,27 +100,31 @@ final class LiveOutput: Identifiable {
             ))
             try await stream.setAudioSettings(AudioCodecSettings(bitRate: VideoQuality.audioBitRate))
             await stream.setBitRateStrategy(monitor)
-            // Avant la publication : HaishinKit annonce au serveur seulement les pistes déjà reçues. Sans la vidéo, il n'attend que le son.
-            await mixer.addOutput(stream)
+            await mixer.addOutput(feed)
             // RTMPStream s'inscrit à la connexion dans une tâche à part.
             try await Task.sleep(for: .milliseconds(200))
             _ = try await connection.connect(destination.url)
             try Task.checkCancellation()
+            await feed.waitForTracks()
+            feed.hold()
             _ = try await stream.publish(destination.streamKey)
+            // HaishinKit ouvre l'entrée de la vidéo dans une tâche lancée par publish.
+            try await Task.sleep(for: .milliseconds(100))
+            feed.open()
             onLive()
             while await connection.connected, await !monitor.isStalled {
                 try await Task.sleep(for: .seconds(1))
             }
         } catch {
-            await close(stream, connection)
+            await close(feed, stream, connection)
             throw error
         }
-        await close(stream, connection)
+        await close(feed, stream, connection)
         throw Drop()
     }
 
-    private func close(_ stream: RTMPStream, _ connection: RTMPConnection) async {
-        await mixer.removeOutput(stream)
+    private func close(_ feed: LiveFeed, _ stream: RTMPStream, _ connection: RTMPConnection) async {
+        await mixer.removeOutput(feed)
         _ = try? await stream.close()
         try? await connection.close()
     }

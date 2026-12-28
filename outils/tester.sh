@@ -44,6 +44,7 @@ done
 [ $status -eq 0 ] || { montrer; exit $status; }
 
 ffprobe -v error -show_entries stream=codec_name,width,height,avg_frame_rate,sample_rate:format=duration,bit_rate -of default=nw=1 "$out/recu.mp4" | tee "$out/recu.txt"
-grep -q codec_name=h264 "$out/recu.txt" && grep -q codec_name=aac "$out/recu.txt" && grep -q width=1280 "$out/recu.txt" || exit 1
+grep -q codec_name=h264 "$out/recu.txt" && grep -q codec_name=aac "$out/recu.txt" && grep -q width=1280 "$out/recu.txt" || status=1
 ffmpeg -loglevel error -y -ss 8 -i "$out/recu.mp4" -frames:v 1 "$out/recu.png"
 montrer
+exit $status
