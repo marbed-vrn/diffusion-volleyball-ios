@@ -64,6 +64,9 @@ final class LiveOutput: Identifiable {
                 problem = error
             }
             guard !Task.isCancelled else { return }
+            #if DEBUG
+            print("Diffusion interrompue : \(problem)")
+            #endif
 
             let lasted = ContinuousClock.now - began
             if !hasBeenLive, !isEstablished || lasted < .seconds(15) {
@@ -82,7 +85,8 @@ final class LiveOutput: Identifiable {
 
     /// Diffuse jusqu'à une coupure ou l'annulation de la tâche.
     private func broadcast(onLive: () -> Void) async throws {
-        let connection = RTMPConnection()
+        // HaishinKit abandonne après 3 secondes sans réponse : trop court sur un réseau lent.
+        let connection = RTMPConnection(requestTimeout: 8000)
         let stream = RTMPStream(connection: connection)
         let monitor = LinkMonitor(maximum: quality.videoBitRate) { [weak self] in await self?.update($0) }
         do {
@@ -127,7 +131,7 @@ final class LiveOutput: Identifiable {
         if wasEstablished { return "La plateforme a coupé la diffusion. Vérifiez la clé et que le direct est prêt." }
         switch error {
         case RTMPConnection.Error.unsupportedCommand: return "L'adresse du serveur n'est pas valide."
-        case RTMPConnection.Error.connectionTimedOut, RTMPConnection.Error.socketErrorOccurred:
+        case RTMPConnection.Error.connectionTimedOut, RTMPConnection.Error.requestTimedOut, RTMPConnection.Error.socketErrorOccurred, RTMPStream.Error.requestTimedOut:
             return "Le serveur ne répond pas. Vérifiez la connexion Internet et l'adresse."
         default: return "La plateforme a refusé la diffusion. Vérifiez l'adresse et la clé."
         }
