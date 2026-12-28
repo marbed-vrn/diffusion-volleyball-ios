@@ -4,6 +4,7 @@ import SwiftUI
 struct DestinationsView: View {
     let client: Base44Client
     @Environment(Account.self) private var account
+    @Environment(Channels.self) private var channels
     @State private var destinations: [Destination] = []
     @State private var draft = NewDestination(platform: .youtube)
     @State private var isBusy = false
@@ -12,6 +13,7 @@ struct DestinationsView: View {
     var body: some View {
         NavigationStack {
             Form {
+                if channels.hasGoogle || channels.hasFacebook { ChannelsSection(client: client, problem: problem) }
                 Section {
                     Picker("Plateforme", selection: Binding(get: { draft.platform }, set: { draft = NewDestination(platform: $0) })) {
                         ForEach(Platform.allCases) { Text($0.label).tag($0) }
@@ -23,6 +25,8 @@ struct DestinationsView: View {
                         .autocorrectionDisabled()
                     SecureField("Clé de diffusion", text: $draft.streamKey)
                     Button("Ajouter la destination", action: add).disabled(isBusy || !isComplete)
+                } header: {
+                    Text("Avec une clé de diffusion")
                 } footer: {
                     Text(draft.platform.help)
                 }

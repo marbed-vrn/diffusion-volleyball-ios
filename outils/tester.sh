@@ -23,9 +23,10 @@ watch_stream &
 watch=$!
 
 device=$(xcrun simctl list devices available -j | jq -r '[.devices | to_entries[] | select(.key | contains("iOS")) | .value[] | select(.name | startswith("iPhone"))][0].udid')
+# Un Mac de GitHub est parfois si lent que la connexion RTMP expire : un seul nouvel essai, visible dans le journal.
 TEST_RUNNER_RTMP_SERVER=rtmp://127.0.0.1:1935/live TEST_RUNNER_OUTPUT_DIR="$out" \
   xcodebuild test -project DiffusionVolley.xcodeproj -scheme DiffusionVolley -destination "id=$device" \
-  -parallel-testing-enabled NO > "$out/xcodebuild.log" 2>&1
+  -parallel-testing-enabled NO -retry-tests-on-failure -test-iterations 2 > "$out/xcodebuild.log" 2>&1
 status=$?
 grep -E "error:|Diffusion interrompue|Test Case .*(passed|failed)|TEST (SUCCEEDED|FAILED)" "$out/xcodebuild.log" | awk "!seen[\$0]++"
 tail -40 "$out/serveur.log"

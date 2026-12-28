@@ -2,7 +2,6 @@ import AuthenticationServices
 import DiffusionCore
 import Foundation
 import Observation
-import Security
 
 /// La personne connectée. La connexion passe par le site : mêmes comptes, mêmes pages.
 @MainActor
@@ -13,7 +12,7 @@ final class Account {
     private static let scheme = "diffusionvolley"
 
     init() {
-        client = Keychain.read().map { Base44Client(token: $0) }
+        client = Keychain.session.read().map { Base44Client(token: String(decoding: $0, as: UTF8.self)) }
     }
 
     enum SignInError: LocalizedError {
@@ -31,39 +30,12 @@ final class Account {
         let items = URLComponents(url: reply, resolvingAgainstBaseURL: false)?.queryItems ?? []
         func value(_ name: String) -> String? { items.first { $0.name == name }?.value }
         guard value("state") == state, let token = value("token"), !token.isEmpty else { throw SignInError.unexpectedReply }
-        Keychain.write(token)
+        Keychain.session.write(Data(token.utf8))
         client = Base44Client(token: token)
     }
 
     func signOut() {
-        Keychain.delete()
+        Keychain.session.delete()
         client = nil
     }
-}
-
-/// Le jeton de connexion, gardé sur cet appareil seulement.
-private enum Keychain {
-    private static let query: [CFString: Any] = [
-        kSecClass: kSecClassGenericPassword,
-        kSecAttrService: "diffusion-volley",
-        kSecAttrAccount: "base44",
-    ]
-
-    static func read() -> String? {
-        var result: CFTypeRef?
-        let request = query.merging([kSecReturnData: true, kSecMatchLimit: kSecMatchLimitOne]) { $1 }
-        guard SecItemCopyMatching(request as CFDictionary, &result) == errSecSuccess, let data = result as? Data else { return nil }
-        return String(data: data, encoding: .utf8)
-    }
-
-    static func write(_ token: String) {
-        delete()
-        let item = query.merging([
-            kSecValueData: Data(token.utf8),
-            kSecAttrAccessible: kSecAttrAccessibleWhenUnlockedThisDeviceOnly,
-        ]) { $1 }
-        SecItemAdd(item as CFDictionary, nil)
-    }
-
-    static func delete() { SecItemDelete(query as CFDictionary) }
 }

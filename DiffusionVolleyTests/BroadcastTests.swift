@@ -28,6 +28,11 @@ final class BroadcastTests: XCTestCase {
         return settings
     }
 
+    private static func channels() throws -> [ConnectedChannel] {
+        let json = #"[{"id":"UC1","title":"Volleyball Titans","platform":"youtube","secret":"x"},{"id":"UC2","title":"Chaîne personnelle","platform":"youtube","secret":"x"},{"id":"P1","title":"Club de volleyball","platform":"facebook","secret":"x"}]"#
+        return try JSONDecoder().decode([ConnectedChannel].self, from: Data(json.utf8))
+    }
+
     /// Enregistre l'image pour la regarder après les tests.
     private func save(_ image: UIImage, _ name: String) throws {
         guard let folder = Self.environment["OUTPUT_DIR"] else { return }
@@ -57,15 +62,21 @@ final class BroadcastTests: XCTestCase {
     func testEcrans() async throws {
         let scene = try XCTUnwrap(AppDelegate.windowScene)
         let account = Account()
+        let channels = Channels(googleClientID: "1-a.apps.googleusercontent.com", hasFacebook: true, store: nil, channels: try Self.channels())
+        channels.title = LiveTitle.standard(settings)
+        let camera = Camera()
+        camera.setDestinations([Destination(id: "3", name: "Site du club", platform: .rtmp, url: "rtmps://club", streamKey: "abcd")], channels: channels)
         let screens: [(String, CGSize, AnyView)] = [
             ("connexion", CGSize(width: 393, height: 852), AnyView(SignInView())),
+            ("destinations", CGSize(width: 393, height: 852), AnyView(DestinationsView(client: Base44Client(token: "essai", session: .init(configuration: .ephemeral))))),
+            ("diffuser", CGSize(width: 393, height: 852), AnyView(LiveSheet(camera: camera, client: nil))),
             ("reglage-disposition", CGSize(width: 852, height: 393), AnyView(LayoutSheet(settings: .constant(settings)))),
             ("camera", CGSize(width: 852, height: 393), AnyView(StudioView(match: Match(id: "essai", settings: settings, live: live), client: nil))),
         ]
         for (name, size, view) in screens {
             let window = UIWindow(windowScene: scene)
             window.frame = CGRect(origin: .zero, size: size)
-            window.rootViewController = UIHostingController(rootView: view.environment(account).tint(.yellow).preferredColorScheme(.dark))
+            window.rootViewController = UIHostingController(rootView: view.environment(account).environment(channels).tint(.yellow).preferredColorScheme(.dark))
             window.isHidden = false
             try await Task.sleep(for: .seconds(1))
             if name == "camera" {

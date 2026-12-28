@@ -14,21 +14,31 @@ final class LiveOutput: Identifiable {
         case failed(String)
     }
 
-    let destination: Destination
+    let id: String
+    let name: String
+    let platform: Platform
+    /// Adresse publique du direct, si la plateforme la donne.
+    private(set) var page: URL?
     private(set) var state = State.idle
     /// Ce que le réseau accepte pendant le direct.
     private(set) var link = BitRateController.Link.good
     private var quality = VideoQuality.hd720
+    private let source: any LiveSource
     private let mixer: MediaMixer
     private var task: Task<Void, Never>?
 
-    nonisolated var id: String { destination.id }
-
     var isActive: Bool { [.connecting, .live, .reconnecting].contains(state) }
 
-    init(destination: Destination, mixer: MediaMixer) {
-        self.destination = destination
+    init(id: String, name: String, platform: Platform, source: any LiveSource, mixer: MediaMixer) {
+        self.id = id
+        self.name = name
+        self.platform = platform
+        self.source = source
         self.mixer = mixer
+    }
+
+    convenience init(destination: Destination, mixer: MediaMixer) {
+        self.init(id: destination.id, name: destination.name, platform: destination.platform, source: KeySource(destination: destination), mixer: mixer)
     }
 
     func start(quality: VideoQuality = .hd720) {
@@ -40,6 +50,9 @@ final class LiveOutput: Identifiable {
         task = Task {
             await previous?.value
             await run()
+            // Une tâche à part : celle-ci est annulée quand la personne arrête, et les demandes échoueraient.
+            let source = source
+            await Task { await source.close() }.value
         }
     }
 
@@ -49,6 +62,14 @@ final class LiveOutput: Identifiable {
     }
 
     private func run() async {
+        let target: LiveTarget
+        do {
+            target = try await source.open()
+        } catch {
+            if !Task.isCancelled { state = .failed(error.localizedDescription) }
+            return
+        }
+        page = target.page
         var hasBeenLive = false
         var attempt = 0
         while !Task.isCancelled {
@@ -56,7 +77,7 @@ final class LiveOutput: Identifiable {
             var isEstablished = false
             var problem: any Error = Drop()
             do {
-                try await broadcast {
+                try await broadcast(to: target) {
                     isEstablished = true
                     state = .live
                 }
@@ -78,13 +99,18 @@ final class LiveOutput: Identifiable {
             attempt = isEstablished ? 1 : attempt + 1
             state = .reconnecting
             try? await Task.sleep(for: .seconds(min(15, attempt * 2)))
+            guard !Task.isCancelled else { return }
+            guard await source.isOpen() else {
+                if !Task.isCancelled { state = .failed("Le direct a été terminé par la plateforme. Touchez Diffuser pour en commencer un autre.") }
+                return
+            }
         }
     }
 
     private struct Drop: Error {}
 
     /// Diffuse jusqu'à une coupure ou l'annulation de la tâche.
-    private func broadcast(onLive: () -> Void) async throws {
+    private func broadcast(to target: LiveTarget, onLive: () -> Void) async throws {
         // HaishinKit abandonne après 3 secondes sans réponse : trop court sur un réseau lent.
         let connection = RTMPConnection(requestTimeout: 8000)
         let stream = RTMPStream(connection: connection)
@@ -103,11 +129,11 @@ final class LiveOutput: Identifiable {
             await mixer.addOutput(feed)
             // RTMPStream s'inscrit à la connexion dans une tâche à part.
             try await Task.sleep(for: .milliseconds(200))
-            _ = try await connection.connect(destination.url)
+            _ = try await connection.connect(target.url)
             try Task.checkCancellation()
             await feed.waitForTracks()
             feed.hold()
-            _ = try await stream.publish(destination.streamKey)
+            _ = try await stream.publish(target.streamKey)
             // HaishinKit ouvre l'entrée de la vidéo dans une tâche lancée par publish.
             try await Task.sleep(for: .milliseconds(100))
             feed.open()

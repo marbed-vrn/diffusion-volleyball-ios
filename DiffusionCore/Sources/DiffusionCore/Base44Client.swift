@@ -189,7 +189,7 @@ public struct Base44Client: Sendable {
         try JSONDecoder().decode(T.self, from: await perform(method, url))
     }
 
-    private func send<T: Decodable>(_ method: String, _ url: URL, body: some Encodable) async throws -> T {
+    func send<T: Decodable>(_ method: String, _ url: URL, body: some Encodable) async throws -> T {
         let data = try JSONEncoder().encode(body)
         return try JSONDecoder().decode(T.self, from: await perform(method, url, data: data, contentType: "application/json"))
     }

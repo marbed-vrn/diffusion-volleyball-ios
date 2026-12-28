@@ -199,8 +199,10 @@ final class Camera {
 
     // MARK: Diffusion
 
-    func setDestinations(_ destinations: [Destination]) {
-        outputs = destinations.map { LiveOutput(destination: $0, mixer: mixer) }
+    func setDestinations(_ destinations: [Destination], channels: Channels) {
+        outputs = channels.all.map {
+            LiveOutput(id: $0.id, name: $0.title, platform: $0.platform, source: ChannelSource(channels: channels, id: $0.id), mixer: mixer)
+        } + destinations.map { LiveOutput(destination: $0, mixer: mixer) }
     }
 }
 

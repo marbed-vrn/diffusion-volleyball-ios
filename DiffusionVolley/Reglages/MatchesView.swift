@@ -4,6 +4,7 @@ import SwiftUI
 struct MatchesView: View {
     let client: Base44Client
     @Environment(Account.self) private var account
+    @Environment(Channels.self) private var channels
     @State private var matches: [Match]?
     @State private var problem = Problem()
     @State private var isCreating = false
@@ -29,7 +30,10 @@ struct MatchesView: View {
             }
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button("Déconnexion") { account.signOut() }
+                    Button("Déconnexion") {
+                        channels.removeAll()
+                        account.signOut()
+                    }
                 }
                 ToolbarItem(placement: .primaryAction) {
                     Button("Nouveau match", systemImage: "plus") { isCreating = true }

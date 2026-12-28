@@ -6,12 +6,14 @@ struct LiveSheet: View {
     let camera: Camera
     let client: Base44Client?
     @Environment(\.dismiss) private var dismiss
+    @Environment(Channels.self) private var channels
     @State private var test = ConnectionTest()
 
     var body: some View {
         NavigationStack {
             List {
                 if !camera.isLive { ConnectionSection(test: test, camera: camera) { await run() } }
+                if !channels.all.isEmpty, !camera.isLive { LiveDetailsSection(channels: channels) }
                 Section {
                     ForEach(camera.outputs) { OutputRow(output: $0, quality: camera.quality) }
                 } footer: {
@@ -46,10 +48,13 @@ private struct OutputRow: View {
     var body: some View {
         HStack {
             VStack(alignment: .leading) {
-                Text(output.destination.name)
+                Text(output.name)
                 Text(status).font(.subheadline).foregroundStyle(output.state == .live ? .red : .secondary)
             }
             Spacer()
+            if output.isActive, let page = output.page {
+                ShareLink(item: page) { Image(systemName: "square.and.arrow.up") }.accessibilityLabel("Partager le direct")
+            }
             if output.isActive {
                 Button("Arrêter", role: .destructive) { output.stop() }
             } else {
@@ -61,7 +66,7 @@ private struct OutputRow: View {
 
     private var status: String {
         switch output.state {
-        case .idle: output.destination.platform.label
+        case .idle: output.platform.label
         case .connecting: "Connexion..."
         case .live: output.link == .good ? "En direct" : "En direct, qualité réduite"
         case .reconnecting: "Connexion perdue, reprise en cours..."

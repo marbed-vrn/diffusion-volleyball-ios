@@ -9,6 +9,7 @@ struct StudioView: View {
     let client: Base44Client?
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(Channels.self) private var channels
     @State private var camera = Camera()
     @State private var logos = LogoStore()
     @State private var score: ScoreStore
@@ -142,10 +143,11 @@ struct StudioView: View {
     private func loadLogosAndDestinations() async {
         var sponsors: [String] = []
         if let client {
+            channels.title = LiveTitle.standard(match.settings)
             do {
                 async let destinations = client.destinations()
                 sponsors = try await client.sponsors().filter(\.active).map(\.logo)
-                camera.setDestinations(try await destinations)
+                camera.setDestinations(try await destinations, channels: channels)
             } catch {
                 problem = "Les commanditaires et les destinations n'ont pas pu être chargés. \(error.localizedDescription)"
             }
