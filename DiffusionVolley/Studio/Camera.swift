@@ -216,7 +216,7 @@ final class OverlayLayer {
     nonisolated init() {}
 
     func attach(to mixer: MediaMixer) async throws {
-        try await mixer.screen.addChild(object)
+        try mixer.screen.addChild(object)
     }
 
     func resize(_ size: CGSize, in mixer: MediaMixer) {

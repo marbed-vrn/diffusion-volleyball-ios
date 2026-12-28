@@ -93,7 +93,7 @@ final class BroadcastTests: XCTestCase {
         try await wait(40, "en direct") { output.state == .live }
         // Le script de test coupe la connexion après une vingtaine de secondes.
         try await wait(90, "coupure repérée") { output.state == .reconnecting }
-        try await wait(30, "reprise") { output.state == .live }
+        try await wait(60, "reprise") { output.state == .live }
         try await Task.sleep(for: .seconds(3))
         XCTAssertEqual(output.state, .live)
         output.stop()

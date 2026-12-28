@@ -99,12 +99,13 @@ final class LiveOutput: Identifiable {
             ))
             try await stream.setAudioSettings(AudioCodecSettings(bitRate: VideoQuality.audioBitRate))
             await stream.setBitRateStrategy(monitor)
+            // Avant la publication : HaishinKit annonce au serveur seulement les pistes déjà reçues. Sans la vidéo, il n'attend que le son.
+            await mixer.addOutput(stream)
             // RTMPStream s'inscrit à la connexion dans une tâche à part.
             try await Task.sleep(for: .milliseconds(200))
             _ = try await connection.connect(destination.url)
             try Task.checkCancellation()
             _ = try await stream.publish(destination.streamKey)
-            await mixer.addOutput(stream)
             onLive()
             while await connection.connected, await !monitor.isStalled {
                 try await Task.sleep(for: .seconds(1))
