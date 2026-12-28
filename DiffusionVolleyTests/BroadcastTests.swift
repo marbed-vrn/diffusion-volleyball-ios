@@ -206,7 +206,7 @@ final class BroadcastTests: XCTestCase {
             let sound = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 1600)!
             sound.frameLength = 1600
             for i in 0..<1600 { sound.floatChannelData![0][i] = 0.2 * sinf(Float(frame * 1600 + i) * 2 * .pi * 440 / 48_000) }
-            await mixer.append(sound, when: AVAudioTime(hostTime: CMClockConvertHostTimeToSystemUnits(time)))
+            await mixer.append(sound, when: AVAudioTime(hostTime: CMClockConvertHostTimeToSystemUnits(time), sampleTime: AVAudioFramePosition(frame * 1600), atRate: 48_000))
             frame += 1
             let next = CMTimeAdd(start, CMTime(value: CMTimeValue(frame), timescale: 30))
             let delay = CMTimeGetSeconds(CMTimeSubtract(next, CMClockGetTime(CMClockGetHostTimeClock())))
