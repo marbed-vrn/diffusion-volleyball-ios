@@ -105,8 +105,7 @@ final class BroadcastTests: XCTestCase {
     func testApercuDuTestDeConnexion() async throws {
         let test = ConnectionTest()
         let camera = Camera()
-        // Un réseau d'environ 8 Mbit/s.
-        await test.run(microphone: camera.microphone, isMuted: false) { try await Task.sleep(for: .seconds(Double($0 * 8 * 3) / 8_000_000)) }
+        await test.run(microphone: camera.microphone, isMuted: false) { 8_000_000 }
         XCTAssertEqual(test.verdict?.recommended, .hd720)
         XCTAssertEqual(test.checks.count, 3)
         let scene = try XCTUnwrap(AppDelegate.windowScene)

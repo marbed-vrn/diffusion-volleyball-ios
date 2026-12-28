@@ -33,7 +33,7 @@ struct LiveSheet: View {
     /// Mesure, puis choisit la qualité conseillée. La personne peut la changer ensuite.
     private func run() async {
         guard let client else { return }
-        await test.run(microphone: camera.microphone, isMuted: camera.isMuted) { try await client.sendTestData($0) }
+        await test.run(microphone: camera.microphone, isMuted: camera.isMuted) { try await client.measureUpload() }
         if let verdict = test.verdict, !camera.isLive { await camera.setQuality(verdict.recommended) }
     }
 }

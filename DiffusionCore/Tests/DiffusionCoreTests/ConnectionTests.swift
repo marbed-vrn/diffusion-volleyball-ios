@@ -15,7 +15,7 @@ final class ConnectionTests: XCTestCase {
         XCTAssertEqual(VideoQuality.hd720.destinations(at: 13_000_000), 2)
     }
 
-    /// Un lien partagé : chaque envoi attend son tour.
+    /// Un lien partagé : chaque paquet attend son tour.
     private actor Link {
         let bitRate: Double
         private var free = ContinuousClock.now
@@ -27,27 +27,31 @@ final class ConnectionTests: XCTestCase {
         }
     }
 
+    /// Le résultat ne dépend pas de l'attente de la réponse, même sur un réseau lent.
     func testVitesseMesuree() async throws {
-        for speed in [2_000_000.0, 40_000_000] {
+        for (speed, wait) in [(2_000_000.0, 500), (8_000_000, 500), (40_000_000, 200)] {
             let link = Link(bitRate: speed)
-            let measured = try await SpeedTest.run(seconds: 3) { bytes in
-                try await Task.sleep(until: await link.reserve(bytes), clock: .continuous)
-                try await Task.sleep(for: .milliseconds(80))
+            let measured = try await SpeedTest.run(seconds: 5) { _, onSent in
+                for _ in 0..<100 {
+                    try await Task.sleep(until: await link.reserve(30_000), clock: .continuous)
+                    onSent(30_000)
+                }
+                try await Task.sleep(for: .milliseconds(wait))
             }
-            XCTAssertEqual(measured, speed, accuracy: speed * 0.25)
+            XCTAssertEqual(measured, speed, accuracy: speed * 0.15)
         }
     }
 
     func testReseauArrete() async throws {
-        let measured = try await SpeedTest.run(seconds: 0.5) { _ in try await Task.sleep(for: .seconds(60)) }
+        let measured = try await SpeedTest.run(seconds: 0.5) { _, _ in try await Task.sleep(for: .seconds(60)) }
         XCTAssertEqual(measured, 0)
     }
 
     func testReseauAbsent() async {
         do {
-            _ = try await SpeedTest.run(seconds: 0.5) { _ in throw URLError(.notConnectedToInternet) }
+            _ = try await SpeedTest.run(seconds: 0.5) { _, _ in throw URLError(.notConnectedToInternet) }
             XCTFail("Une erreur était attendue")
-        } catch { XCTAssertTrue(error is URLError) }
+        } catch { XCTAssertTrue(error is URLError, "\(error)") }
     }
 
     /// Simule l'envoi pendant `seconds` avec ce que le réseau accepte à chaque seconde. Rend la plus longue attente.

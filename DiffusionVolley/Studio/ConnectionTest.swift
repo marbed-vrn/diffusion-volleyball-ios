@@ -35,7 +35,7 @@ final class ConnectionTest {
         }
     }
 
-    func run(microphone: MicrophoneMeter, isMuted: Bool, send: @escaping @Sendable (Int) async throws -> Void) async {
+    func run(microphone: MicrophoneMeter, isMuted: Bool, measure: () async throws -> Double) async {
         guard !isRunning else { return }
         isRunning = true
         defer { isRunning = false }
@@ -44,7 +44,7 @@ final class ConnectionTest {
         microphone.reset()
         isWifi = await Self.usesWifi()
         do {
-            speed = try await SpeedTest.run(send: send)
+            speed = try await measure()
         } catch {
             guard !Task.isCancelled else { return }
             failure = "Le test n'a pas fonctionné. \(error.localizedDescription)"

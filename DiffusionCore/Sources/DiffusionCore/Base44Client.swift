@@ -144,13 +144,29 @@ public struct Base44Client: Sendable {
 
     // MARK: Test de connexion
 
-    /// Envoie des octets que le serveur jette aussitôt.
-    public func sendTestData(_ count: Int) async throws {
+    /// Vitesse d'envoi vers le serveur, en bits par seconde. Chaque envoi a sa propre connexion.
+    public func measureUpload() async throws -> Double {
         // Au hasard : des zéros pourraient être comprimés en route.
         var generator = SystemRandomNumberGenerator()
-        var data = Data(capacity: count)
-        while data.count < count { withUnsafeBytes(of: generator.next()) { data.append(contentsOf: $0) } }
-        _ = try await perform("POST", Self.site.appending(path: "api/debit"), data: data, contentType: "application/octet-stream")
+        var data = Data(capacity: 3_000_000)
+        while data.count < 3_000_000 { withUnsafeBytes(of: generator.next()) { data.append(contentsOf: $0) } }
+        let sessions = (0..<SpeedTest.workers).map { _ in URLSession(configuration: .ephemeral) }
+        defer { for session in sessions { session.invalidateAndCancel() } }
+        var request = authorized("POST", Self.site.appending(path: "api/debit"))
+        request.setValue("application/octet-stream", forHTTPHeaderField: "Content-Type")
+        return try await SpeedTest.run { [request, data] worker, onSent in
+            let (body, response) = try await sessions[worker].upload(for: request, from: data, delegate: UploadProgress(onSent: onSent))
+            try Self.check(body, response)
+        }
+    }
+
+    private final class UploadProgress: NSObject, URLSessionTaskDelegate, Sendable {
+        let onSent: @Sendable (Int) -> Void
+        init(onSent: @escaping @Sendable (Int) -> Void) { self.onSent = onSent }
+
+        func urlSession(_ session: URLSession, task: URLSessionTask, didSendBodyData bytesSent: Int64, totalBytesSent: Int64, totalBytesExpectedToSend: Int64) {
+            onSent(Int(bytesSent))
+        }
     }
 
     // MARK: Requêtes
@@ -183,19 +199,27 @@ public struct Base44Client: Sendable {
         let error: String?
     }
 
-    private func perform(_ method: String, _ url: URL, data: Data? = nil, contentType: String? = nil) async throws -> Data {
+    private func authorized(_ method: String, _ url: URL) -> URLRequest {
         var request = URLRequest(url: url, timeoutInterval: 20)
         request.httpMethod = method
-        request.httpBody = data
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         request.setValue(Self.appId, forHTTPHeaderField: "X-App-Id")
+        return request
+    }
+
+    private static func check(_ body: Data, _ response: URLResponse) throws {
+        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+        guard !(200..<300).contains(status) else { return }
+        let failure = try? JSONDecoder().decode(Failure.self, from: body)
+        throw Base44Error(status: status, message: failure?.message ?? failure?.error ?? "")
+    }
+
+    private func perform(_ method: String, _ url: URL, data: Data? = nil, contentType: String? = nil) async throws -> Data {
+        var request = authorized(method, url)
+        request.httpBody = data
         if let contentType { request.setValue(contentType, forHTTPHeaderField: "Content-Type") }
         let (body, response) = try await session.data(for: request)
-        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
-        guard (200..<300).contains(status) else {
-            let failure = try? JSONDecoder().decode(Failure.self, from: body)
-            throw Base44Error(status: status, message: failure?.message ?? failure?.error ?? "")
-        }
+        try Self.check(body, response)
         return body
     }
 }

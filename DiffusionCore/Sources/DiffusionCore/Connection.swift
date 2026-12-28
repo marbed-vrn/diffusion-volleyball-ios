@@ -66,71 +66,70 @@ public struct ConnectionVerdict: Equatable, Sendable {
     }
 }
 
-/// Mesure la vitesse d'envoi : trois envois en parallèle pendant quelques secondes.
+/// Mesure la vitesse d'envoi. Six envois en parallèle gardent le réseau occupé pendant que d'autres
+/// attendent la réponse du serveur. On compte les octets partis entre la fin du démarrage et l'arrêt :
+/// ni la mise en route, ni l'attente, ni les derniers envois isolés ne baissent le résultat.
 public enum SpeedTest {
-    private struct Sample {
-        let finished: Double
-        let bytes: Int
+    private final class Counter: @unchecked Sendable {
+        private let lock = NSLock()
+        private var value = 0
+
+        func add(_ bytes: Int) { lock.withLock { value += bytes } }
+        var total: Int { lock.withLock { value } }
     }
 
-    private actor Results {
-        private(set) var samples: [Sample] = []
-        private(set) var total = 0
+    static let workers = 6
+    private static let warmUp = 1.5
 
-        func add(_ bytes: Int, at time: Double) {
-            samples.append(Sample(finished: time, bytes: bytes))
-            total += bytes
-        }
-    }
-
-    static let maxChunk = 3_000_000
-
-    /// En bits par seconde. `send` envoie ce nombre d'octets et attend la réponse du serveur.
-    public static func run(seconds: Double = 6, maxBytes: Int = 25_000_000, send: @escaping @Sendable (Int) async throws -> Void) async throws -> Double {
-        let results = Results()
-        let start = ContinuousClock.now
-        @Sendable func elapsed() -> Double {
-            let duration = (ContinuousClock.now - start).components
-            return Double(duration.seconds) + Double(duration.attoseconds) / 1e18
-        }
-        try await withThrowingTaskGroup(of: Void.self) { group in
-            for _ in 0..<3 {
+    /// En bits par seconde. `send` fait un gros envoi pour ce numéro de connexion et annonce les octets à mesure qu'ils partent.
+    static func run(
+        seconds: Double = 6,
+        maxBytes: Int = 45_000_000,
+        send: @escaping @Sendable (_ worker: Int, _ onSent: @escaping @Sendable (Int) -> Void) async throws -> Void
+    ) async throws -> Double {
+        let counter = Counter()
+        return try await withThrowingTaskGroup(of: Double?.self) { group in
+            for worker in 0..<workers {
                 group.addTask {
-                    var size = 64_000
-                    while elapsed() < seconds, await results.total < maxBytes {
-                        let began = elapsed()
-                        try await send(size)
-                        let now = elapsed()
-                        await results.add(size, at: now)
-                        // Des envois plus gros quand le réseau est rapide : l'attente des réponses compte moins.
-                        if now - began < 0.6 { size = min(maxChunk, size * 2) }
+                    while true {
+                        try Task.checkCancellation()
+                        try await send(worker) { counter.add($0) }
                     }
                 }
             }
-            // Un réseau presque arrêté ne doit pas bloquer le test.
             group.addTask {
-                try await Task.sleep(for: .seconds(seconds * 2))
-                throw CancellationError()
+                let start = ContinuousClock.now
+                var samples = [(time: 0.0, total: 0)]
+                while samples[samples.count - 1].time < seconds, counter.total < maxBytes, !Task.isCancelled {
+                    try? await Task.sleep(for: .milliseconds(50))
+                    let duration = (ContinuousClock.now - start).components
+                    samples.append((Double(duration.seconds) + Double(duration.attoseconds) / 1e18, counter.total))
+                }
+                let last = samples[samples.count - 1]
+                // Arrêté par une erreur : une mesure assez longue reste utilisable.
+                if Task.isCancelled, last.time < warmUp * 2 { return nil }
+                let first = samples.first { $0.time >= min(warmUp, last.time / 2) } ?? samples[0]
+                return Double((last.total - first.total) * 8) / (last.time - first.time)
             }
-            do {
-                for _ in 0..<3 { try await group.next() }
-            } catch is CancellationError {
-                try Task.checkCancellation()
-            } catch {
-                // Une erreur après des envois réussis laisse une mesure utilisable.
-                if await results.samples.isEmpty { throw error }
+            defer { group.cancelAll() }
+            var failure: (any Error)?
+            while true {
+                do {
+                    guard let next = try await group.next() else { throw failure ?? CancellationError() }
+                    if let speed = next {
+                        try Task.checkCancellation()
+                        return speed
+                    }
+                } catch {
+                    guard failure == nil else {
+                        if group.isEmpty { throw failure ?? error }
+                        continue
+                    }
+                    failure = error
+                    group.cancelAll()
+                }
             }
-            group.cancelAll()
         }
-        return rate(await results.samples)
-    }
-
-    /// La première seconde sert à lancer les connexions et ne compte pas.
-    private static func rate(_ samples: [Sample]) -> Double {
-        guard let last = samples.map(\.finished).max() else { return 0 }
-        let warm = samples.map(\.finished).filter { $0 <= 1 && $0 < last / 2 }.max() ?? 0
-        let bytes = samples.filter { $0.finished > warm }.reduce(0) { $0 + $1.bytes }
-        return Double(bytes * 8) / (last - warm)
     }
 }
 
